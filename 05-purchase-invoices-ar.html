@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فواتير الشراء · Voyage ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F6F9; --surface:#FFFFFF; --surface-2:#FAFBFC; --border:#E5E8EE;
+    --ink:#171B26; --ink-soft:#5B6270; --ink-faint:#9BA1AF;
+    --navy:#1E2A44; --navy-soft:#2A3A5C; --navy-line:#334467;
+    --gold:#C9A227; --gold-soft:#F4E9C8; --gold-ink:#7A5F0D;
+    --green:#1E7A50; --green-soft:#E3F3EA; --amber:#B7791F; --amber-soft:#FBF0DC;
+    --red:#C23B33; --red-soft:#FBE7E5; --teal:#2C7A7B; --teal-soft:#E1F1F1;
+    --radius-lg:16px; --radius-md:10px; --radius-sm:6px;
+    --shadow-1: 0 1px 2px rgba(23,27,38,.04), 0 4px 14px rgba(23,27,38,.05);
+    --font-display:'Fraunces', serif; --font-body:'Inter', system-ui, sans-serif; --font-mono:'IBM Plex Mono', monospace;
+    --sidebar-w: 248px; --sidebar-w-collapsed: 76px;
+  }
+  [data-theme="dark"]{
+    --bg:#12141B; --surface:#1A1D27; --surface-2:#171923; --border:#2B2F3B;
+    --ink:#EDEFF4; --ink-soft:#A6ACBB; --ink-faint:#6C7283;
+    --navy:#0F1626; --navy-soft:#1A2338; --navy-line:#2A3550;
+    --gold-soft:#3A3220; --green-soft:#153428; --amber-soft:#332612; --red-soft:#3A1E1D; --teal-soft:#122E2E;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ background:var(--bg); color:var(--ink); font-family:var(--font-body); -webkit-font-smoothing:antialiased; font-size:14px; direction:rtl; text-align:right; }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+
+  .shell{ display:flex; min-height:100vh; }
+  .sidebar{ width:var(--sidebar-w); flex-shrink:0; background:var(--navy); color:#DDE3F0; display:flex; flex-direction:column; transition:width .22s ease; position:sticky; top:0; height:100vh; }
+  .sidebar.collapsed{ width:var(--sidebar-w-collapsed); }
+  .brand{ display:flex; align-items:center; gap:10px; padding:20px 18px; border-bottom:1px dashed var(--navy-line); }
+  .brand-mark{ width:32px;height:32px;border-radius:9px; background:linear-gradient(135deg,var(--gold),#8f7318); display:flex;align-items:center;justify-content:center; flex-shrink:0; }
+  .brand-mark svg{width:17px;height:17px;}
+  .brand-name{ font-family:var(--font-display); font-weight:600; font-size:17px; color:#fff; white-space:nowrap; overflow:hidden; }
+  .sidebar.collapsed .brand-name, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-badge{ display:none; }
+  .nav{ flex:1; padding:14px 12px; overflow-y:auto; }
+  .nav-group-label{ font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:#6E7CA0; padding:14px 10px 6px; white-space:nowrap; }
+  .sidebar.collapsed .nav-group-label{ display:none; }
+  .nav-item{ display:flex; align-items:center; gap:12px; padding:10px 10px; margin-bottom:2px; border-radius:var(--radius-sm); color:#B9C2DA; font-size:13.5px; font-weight:500; position:relative; border-left:3px solid transparent; transition:background .15s ease, color .15s ease; }
+  .nav-item svg{ width:18px;height:18px; flex-shrink:0; opacity:.85; }
+  .nav-item:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .nav-item.active{ background:rgba(201,162,39,.14); color:#fff; border-left:3px solid var(--gold); }
+  .nav-item.active svg{ opacity:1; }
+  .nav-label{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nav-badge{ background:rgba(255,255,255,.12); color:#fff; font-size:10.5px; font-weight:600; padding:2px 7px; border-radius:999px; }
+  .nav-item.alert .nav-badge{ background:var(--red); }
+  .sidebar-foot{ padding:12px; border-top:1px dashed var(--navy-line); }
+  .collapse-btn{ width:100%; display:flex; align-items:center; gap:10px; background:transparent; border:none; color:#8D97B5; padding:9px 10px; border-radius:var(--radius-sm); font-size:12.5px; }
+  .collapse-btn:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .collapse-btn svg{ width:16px;height:16px; transition:transform .2s ease; }
+  .sidebar.collapsed .collapse-btn svg{ transform:rotate(180deg); }
+  .sidebar.collapsed .collapse-label{ display:none; }
+
+  .main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .topbar{ height:64px; flex-shrink:0; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:18px; padding:0 24px; position:sticky; top:0; z-index:10; }
+  .crumb{ font-size:13px; color:var(--ink-soft); white-space:nowrap; }
+  .crumb b{ color:var(--ink); font-weight:600; }
+  .crumb a:hover{ text-decoration:underline; cursor:pointer; }
+  .search{ flex:1; max-width:380px; display:flex; align-items:center; gap:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:8px 12px; color:var(--ink-faint); }
+  .search svg{ width:15px;height:15px; flex-shrink:0; }
+  .search input{ border:none; outline:none; background:transparent; font-size:13px; color:var(--ink); width:100%; font-family:inherit; }
+  .search kbd{ font-size:10.5px; color:var(--ink-faint); border:1px solid var(--border); border-radius:4px; padding:1px 5px; font-family:var(--font-mono); }
+  .topbar-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+
+  .btn{ display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600; font-family:inherit; border-radius:var(--radius-sm); border:1px solid var(--border); padding:9px 14px; background:var(--surface); color:var(--ink); transition:filter .12s ease, background .12s ease; }
+  .btn:hover{ background:var(--surface-2); }
+  .btn svg{ width:14px;height:14px; }
+  .btn-primary{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .btn-primary:hover{ filter:brightness(1.12); }
+  .btn-gold{ background:var(--gold); border-color:var(--gold); color:#3A2E06; }
+  .btn-gold:hover{ filter:brightness(1.06); }
+  .btn-danger{ background:var(--red); border-color:var(--red); color:#fff; }
+  .btn-danger:hover{ filter:brightness(1.1); }
+  .btn-sm{ padding:7px 11px; font-size:12.5px; }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  .icon-btn{ width:36px;height:36px; display:flex; align-items:center; justify-content:center; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); position:relative; }
+  .icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
+  .icon-btn svg{ width:16px;height:16px; }
+  .icon-btn.tiny{ width:28px;height:28px; }
+  .icon-btn.tiny svg{ width:13px;height:13px; }
+  .dot-badge{ position:absolute; top:6px; right:6px; width:7px;height:7px; border-radius:50%; background:var(--red); border:1.5px solid var(--surface); }
+  .avatar{ width:34px;height:34px;border-radius:50%; background:linear-gradient(135deg,var(--teal),#1c5152); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; font-family:var(--font-display); flex-shrink:0; cursor:pointer; }
+
+  .content{ padding:28px 28px 40px; max-width:1440px; width:100%; margin:0 auto; }
+  .page-head{ display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; gap:16px; flex-wrap:wrap; }
+  .page-title{ font-family:var(--font-display); font-size:27px; font-weight:600; margin:0 0 4px; letter-spacing:-.01em; }
+  .page-sub{ color:var(--ink-soft); font-size:13.5px; margin:0; }
+
+  .filter-bar{ display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .filter-search{ flex:1; min-width:220px; max-width:320px; display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:9px 12px; color:var(--ink-faint); }
+  .filter-search svg{ width:15px;height:15px; flex-shrink:0; }
+  .filter-search input{ border:none; outline:none; background:transparent; font-size:13px; color:var(--ink); width:100%; }
+  select.chip-select, input.chip-date{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:8px 10px; font-size:12.5px; color:var(--ink-soft); font-weight:600; }
+  .filter-spacer{ flex:1; }
+
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1); overflow:hidden; }
+  .table-scroll{ overflow-x:auto; }
+  .data-table{ width:100%; border-collapse:collapse; min-width:820px; }
+  .data-table thead th{ text-align:right; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; padding:12px 14px; border-bottom:1px solid var(--border); background:var(--surface-2); position:sticky; top:0; white-space:nowrap; }
+  .data-table thead th.num{ text-align:left; }
+  .data-table tbody td{ padding:12px 14px; border-bottom:1px solid var(--border); font-size:13.3px; vertical-align:middle; }
+  .data-table tbody tr:last-child td{ border-bottom:none; }
+  .data-table tbody tr{ transition:background .1s ease; }
+  .data-table tbody tr:hover{ background:var(--surface-2); }
+  .data-table td.num{ text-align:left; font-family:var(--font-mono); }
+  .data-table td.num.neg{ color:var(--red); }
+
+  .status{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 9px 3px 8px; border-radius:999px; }
+  .status::before{ content:''; width:5px;height:5px;border-radius:50%; }
+  .status.paid{ background:var(--green-soft); color:var(--green); }
+  .status.paid::before{ background:var(--green); }
+  .status.partial{ background:var(--amber-soft); color:var(--amber); }
+  .status.partial::before{ background:var(--amber); }
+  .status.unpaid{ background:var(--red-soft); color:var(--red); }
+  .status.unpaid::before{ background:var(--red); }
+  .status.draft{ background:var(--surface-2); color:var(--ink-faint); border:1px solid var(--border); }
+  .status.draft::before{ background:var(--ink-faint); }
+
+  .row-actions{ position:relative; }
+  .row-actions button{ opacity:.55; }
+  .data-table tbody tr:hover .row-actions button{ opacity:1; }
+  .menu{ position:absolute; left:0; top:34px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); box-shadow:0 8px 24px rgba(23,27,38,.15); min-width:170px; z-index:30; overflow:hidden; display:none; }
+  .menu.open{ display:block; }
+  .menu button{ display:flex; width:100%; text-align:right; padding:9px 12px; font-size:12.8px; background:none; border:none; color:var(--ink); }
+  .menu button:hover{ background:var(--surface-2); }
+  .menu button.danger{ color:var(--red); }
+
+  .empty-state{ padding:60px 20px; text-align:center; }
+  .empty-state svg{ width:56px;height:56px; color:var(--ink-faint); margin-bottom:14px; }
+  .empty-title{ font-size:15px; font-weight:700; margin-bottom:4px; }
+  .empty-sub{ font-size:13px; color:var(--ink-soft); margin-bottom:16px; }
+  .foot-note{ text-align:center; font-size:11.5px; color:var(--ink-faint); padding:24px 0 6px; }
+
+  .toast{ position:fixed; bottom:22px; left:22px; background:var(--navy); color:#fff; padding:12px 18px; border-radius:10px; font-size:13px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:999; max-width:340px; direction:rtl; text-align:right; display:flex; align-items:center; gap:8px; }
+  .toast svg{ width:15px;height:15px; flex-shrink:0; }
+  .toast.success svg{ color:#7CD9A8; }
+  .toast.error{ background:var(--red); }
+
+  .modal-overlay{ position:fixed; inset:0; background:rgba(15,17,24,.5); z-index:95; display:none; align-items:center; justify-content:center; }
+  .modal-overlay.open{ display:flex; }
+  .modal{ background:var(--surface); border-radius:var(--radius-lg); padding:24px; width:420px; max-width:90vw; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  .modal-title{ font-family:var(--font-display); font-size:18px; font-weight:600; margin-bottom:8px; }
+  .modal-body{ font-size:13.3px; color:var(--ink-soft); line-height:1.6; margin-bottom:20px; }
+  .modal-foot{ display:flex; gap:10px; justify-content:flex-end; }
+
+  .list-view, .form-view{ display:none; }
+  .list-view.active, .form-view.active{ display:block; }
+
+  /* ================= INVOICE FORM ================= */
+  .form-topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; gap:12px; flex-wrap:wrap; }
+  .form-title{ font-family:var(--font-display); font-size:23px; font-weight:600; }
+  .form-title-sub{ font-size:12.5px; color:var(--ink-faint); margin-top:2px; }
+
+  .form-layout{ display:flex; gap:20px; align-items:flex-start; }
+  .form-main{ flex:1; min-width:0; }
+  .form-side{ width:300px; flex-shrink:0; position:sticky; top:84px; }
+
+  .form-card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1); padding:20px; margin-bottom:16px; }
+  .form-card-title{ font-size:13px; font-weight:700; color:var(--ink-soft); margin-bottom:14px; text-transform:uppercase; letter-spacing:.04em; }
+
+  .form-group{ margin-bottom:16px; }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  label.field-label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+  .req{ color:var(--red); }
+  input.field, select.field, textarea.field{ width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); color:var(--ink); font-size:13.3px; outline:none; transition:border-color .12s ease; }
+  input.field:focus, select.field:focus, textarea.field:focus{ border-color:var(--navy); background:var(--surface); }
+  textarea.field{ resize:vertical; min-height:60px; font-family:inherit; }
+
+  .li-table{ width:100%; border-collapse:collapse; }
+  .li-table th{ text-align:right; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; padding:8px 8px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  .li-table th.num{ text-align:left; }
+  .li-table td{ padding:5px 6px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .li-table tr:last-child td{ border-bottom:none; }
+  .li-table input{ width:100%; border:1px solid transparent; background:transparent; padding:7px 8px; border-radius:6px; font-size:13px; color:var(--ink); outline:none; font-family:var(--font-mono); }
+  .li-table input.li-name{ font-family:var(--font-body); }
+  .li-table input:focus{ border-color:var(--navy); background:var(--surface-2); }
+  .li-table td.num{ text-align:left; }
+  .li-table .line-total{ font-family:var(--font-mono); font-weight:700; font-size:13px; }
+  .li-table .rm-cell{ width:32px; text-align:center; }
+  .add-row-btn{ margin-top:10px; }
+
+  .totals-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; font-size:13px; color:var(--ink-soft); }
+  .totals-row.grand{ border-top:1px solid var(--border); margin-top:6px; padding-top:12px; font-size:16px; font-weight:700; color:var(--ink); }
+  .totals-row .val{ font-family:var(--font-mono); }
+
+  .sticky-action-bar{ position:sticky; bottom:0; background:var(--surface); border-top:1px solid var(--border); padding:14px 0; margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; z-index:5; }
+
+  @media (max-width: 1180px){
+    .form-layout{ flex-direction:column; }
+    .form-side{ width:100%; position:static; }
+  }
+  @media (max-width: 720px){
+    .sidebar{ position:fixed; z-index:50; transform:translateX(-100%); }
+    .sidebar.mobile-open{ transform:translateX(0); }
+    .search{ display:none; }
+    .form-row{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#221a04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-8 20-3-9-9-3z"/></svg></div>
+      <div class="brand-name">Voyage&nbsp;ERP</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group-label">مساحة العمل</div>
+      <a class="nav-item" href="01-dashboard-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="nav-label">لوحة التحكم</span>
+      </a>
+      <a class="nav-item" href="02-companies-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/><path d="M17 21V11l4-2v12"/></svg>
+        <span class="nav-label">الشركات</span>
+      </a>
+      <a class="nav-item" href="03-customers-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="18" cy="8.5" r="2.7"/><path d="M15.5 14.3c2.9.4 4.9 2.5 5 5.7"/></svg>
+        <span class="nav-label">العملاء</span>
+      </a>
+      <div class="nav-group-label">المعاملات</div>
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l3 3 3-3"/><path d="M12 11v7"/></svg>
+        <span class="nav-label">فواتير الشراء</span>
+      </a>
+      <a class="nav-item" href="04-sales-invoices-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l3-3 3 3"/><path d="M12 18v-7"/></svg>
+        <span class="nav-label">فواتير البيع</span>
+      </a>
+      <a class="nav-item alert" href="06-customer-payments-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        <span class="nav-label">دفعات العملاء</span>
+        <span class="nav-badge">5</span>
+      </a>
+      <div class="nav-group-label">التقارير</div>
+      <a class="nav-item" href="07-reports-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12.5" y="8" width="3" height="10"/><rect x="18" y="5" width="3" height="13"/></svg>
+        <span class="nav-label">التقارير</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="nav-label">الإعدادات</span>
+      </a>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="collapse-btn" id="collapseBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span class="collapse-label">إخفاء</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">Voyage ERP / <b>فواتير الشراء</b></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" placeholder="البحث في فواتير الشراء…">
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-gold" id="newInvoiceTopBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          فاتورة شراء جديدة
+        </button>
+        <button class="icon-btn" title="الإشعارات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="dot-badge"></span>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="تبديل الوضع الليلي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        </button>
+        <div class="avatar" title="منى زكي — مسؤول">منى</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- =========================================================
+           LIST VIEW (no summary strip — pure table page, per spec)
+      ========================================================== -->
+      <div class="list-view active" id="listView">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">فواتير الشراء</h1>
+            <p class="page-sub">كل فاتورة مستلمة من الموردين — بدون تسعير بيع، فقط تسجيل التكلفة.</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" placeholder="ابحث برقم الفاتورة أو اسم المورد…">
+          </div>
+          <select class="chip-select" id="supplierFilter"><option value="">كل الموردين</option></select>
+          <input class="chip-date" type="date" id="dateFrom">
+          <input class="chip-date" type="date" id="dateTo">
+          <select class="chip-select" id="statusFilter">
+            <option value="">كل الحالات</option>
+            <option value="paid">مدفوع</option>
+            <option value="partial">جزئي</option>
+            <option value="unpaid">غير مدفوع</option>
+            <option value="draft">مسودة</option>
+          </select>
+          <div class="filter-spacer"></div>
+        </div>
+
+        <div class="panel">
+          <div class="table-scroll">
+            <table class="data-table" id="invoicesTable">
+              <thead>
+                <tr>
+                  <th>رقم الفاتورة</th><th>المورد</th><th>التاريخ</th>
+                  <th class="num">الإجمالي</th><th class="num">المدفوع</th><th class="num">المتبقي</th><th>الحالة</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="invoicesTbody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyState" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <div class="empty-title">لا توجد فواتير مطابقة</div>
+            <div class="empty-sub">جرّب تغيير كلمات البحث أو الفلاتر المستخدمة.</div>
+          </div>
+        </div>
+        <footer class="foot-note">Voyage ERP · وحدة فواتير الشراء · جميع الأرقام توضيحية</footer>
+      </div>
+
+      <!-- =========================================================
+           CREATE / EDIT FORM (full page — same family as Sales Invoice)
+      ========================================================== -->
+      <div class="form-view" id="formView">
+        <div class="form-topbar">
+          <div>
+            <div class="form-title" id="formTitle">فاتورة شراء جديدة</div>
+            <div class="form-title-sub" id="formSub">رقم الفاتورة يُنشأ تلقائيًا عند الحفظ</div>
+          </div>
+          <button class="btn btn-sm" id="backToListBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            رجوع إلى القائمة
+          </button>
+        </div>
+
+        <div class="form-layout">
+          <!-- Totals card (renders first = right side in RTL) -->
+          <aside class="form-side">
+            <div class="form-card">
+              <div class="form-card-title">إجمالي الفاتورة</div>
+              <div class="totals-row grand"><span>إجمالي الفاتورة</span><span class="val" id="tGrand">0</span></div>
+              <div class="field-hint" style="margin-top:10px; font-size:11.5px; color:var(--ink-faint);">
+                يتم تسجيل الدفعات لهذا المورد من صفحة "الشركات" — كشف الحساب هناك يعكس هذه الفاتورة تلقائيًا.
+              </div>
+            </div>
+          </aside>
+
+          <div class="form-main">
+            <div class="form-card">
+              <div class="form-card-title">بيانات الفاتورة</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="field-label">المورد <span class="req">*</span></label>
+                  <select class="field" id="fSupplier"></select>
+                </div>
+                <div class="form-group">
+                  <label class="field-label">التاريخ</label>
+                  <input class="field" id="fDate" type="date">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="field-label">رقم الفاتورة</label>
+                  <input class="field" id="fInvoiceNo" disabled>
+                </div>
+                <div class="form-group"></div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="field-label">ملاحظات</label>
+                <textarea class="field" id="fNotes" placeholder="أي تفاصيل إضافية عن الفاتورة…"></textarea>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">عناصر الفاتورة</div>
+              <div class="table-scroll">
+                <table class="li-table" id="liTable">
+                  <thead>
+                    <tr>
+                      <th style="width:30%;">اسم الخدمة</th>
+                      <th class="num">تكلفة الشراء</th>
+                      <th class="num" style="width:10%;">الكمية</th>
+                      <th class="num">الإجمالي</th>
+                      <th>ملاحظات</th>
+                      <th class="rm-cell"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="liTbody"></tbody>
+                </table>
+              </div>
+              <button class="btn btn-sm add-row-btn" id="addRowBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                إضافة صف
+              </button>
+            </div>
+
+            <div class="sticky-action-bar">
+              <button class="btn btn-sm" id="cancelFormBtn">إلغاء</button>
+              <div style="display:flex; gap:10px;">
+                <button class="btn btn-sm" id="saveDraftBtn">حفظ كمسودة</button>
+                <button class="btn btn-primary btn-sm" id="saveInvoiceBtn" disabled>حفظ الفاتورة</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ Delete Confirmation Modal ============ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <div class="modal-title">حذف الفاتورة؟</div>
+    <div class="modal-body">سيؤثر هذا على رصيد المورد والتقارير المرتبطة به. هذا الإجراء نهائي.</div>
+    <div class="modal-foot">
+      <button class="btn btn-sm" id="cancelDeleteBtn">إلغاء</button>
+      <button class="btn btn-danger btn-sm" id="confirmDeleteBtn">حذف نهائيًا</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Discard Changes Modal ============ -->
+<div class="modal-overlay" id="discardModal">
+  <div class="modal">
+    <div class="modal-title">تجاهل التغييرات؟</div>
+    <div class="modal-body">لديك تعديلات غير محفوظة على هذه الفاتورة. هل تريد الخروج بدون حفظ؟</div>
+    <div class="modal-foot">
+      <button class="btn btn-sm" id="stayInFormBtn">البقاء في الصفحة</button>
+      <button class="btn btn-danger btn-sm" id="discardAndLeaveBtn">تجاهل والخروج</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DATA MODEL
+========================================================== */
+const supplierNames = ['مصر للطيران','هيلتون القاهرة','خدمة تأشيرة شنغن','منتجعات البحر الأحمر','شركة رحلات النيل'];
+
+let invoices = [
+  {no:'PI-0198', supplier:'مصر للطيران', date:'2026-05-18', notes:'', status:'unpaid',
+    items:[{name:'تذاكر طيران بالجملة — مايو', cost:64000, qty:1, notes:''}], paid:0},
+  {no:'PI-0227', supplier:'شركة رحلات النيل', date:'2026-06-28', notes:'', status:'paid',
+    items:[{name:'باقة رحلات النيل', cost:31000, qty:1, notes:''}], paid:31000},
+  {no:'PI-0229', supplier:'خدمة تأشيرة شنغن', date:'2026-07-01', notes:'', status:'paid',
+    items:[{name:'تأشيرات شنغن — دفعة يوليو', cost:6800, qty:1, notes:''}], paid:6800},
+  {no:'PI-0230', supplier:'منتجعات البحر الأحمر', date:'2026-07-05', notes:'', status:'partial',
+    items:[{name:'حجوزات فندقية — الغردقة', cost:58200, qty:1, notes:''}], paid:20000},
+  {no:'PI-0231', supplier:'مصر للطيران', date:'2026-07-10', notes:'', status:'unpaid',
+    items:[{name:'تذاكر طيران بالجملة — يوليو', cost:100000, qty:1, notes:''}], paid:0},
+];
+let nextInvoiceNum = 232;
+let currentLineItems = [];
+let editingInvoiceNo = null;
+let formDirty = false;
+let pendingBackAction = null;
+
+/* =========================================================
+   HELPERS
+========================================================== */
+function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+function invTotal(inv){ return inv.items.reduce((s,i)=>s+i.cost*i.qty,0); }
+function showToast(msg, type='success'){
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icon = type==='success'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>';
+  t.innerHTML = icon + '<span>' + msg + '</span>';
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .3s ease'; t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3200);
+}
+
+function populateSupplierSelects(){
+  const filterSel = document.getElementById('supplierFilter');
+  filterSel.innerHTML = '<option value="">كل الموردين</option>' + supplierNames.map(n=>`<option value="${n}">${n}</option>`).join('');
+  const formSel = document.getElementById('fSupplier');
+  formSel.innerHTML = supplierNames.map(n=>`<option value="${n}">${n}</option>`).join('') + '<option value="__new__">+ إضافة مورد جديد…</option>';
+}
+populateSupplierSelects();
+
+/* =========================================================
+   LIST RENDER
+========================================================== */
+function renderList(){
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const supF = document.getElementById('supplierFilter').value;
+  const statF = document.getElementById('statusFilter').value;
+  const from = document.getElementById('dateFrom').value;
+  const to = document.getElementById('dateTo').value;
+
+  let rows = invoices.filter(inv=>{
+    if(search && !(inv.no.toLowerCase().includes(search) || inv.supplier.toLowerCase().includes(search))) return false;
+    if(supF && inv.supplier !== supF) return false;
+    if(statF && inv.status !== statF) return false;
+    if(from && inv.date < from) return false;
+    if(to && inv.date > to) return false;
+    return true;
+  }).sort((a,b)=> new Date(b.date)-new Date(a.date));
+
+  const tbody = document.getElementById('invoicesTbody');
+  const emptyState = document.getElementById('emptyState');
+
+  if(rows.length === 0){
+    tbody.innerHTML = '';
+    emptyState.style.display = 'block';
+  } else {
+    emptyState.style.display = 'none';
+    tbody.innerHTML = rows.map(inv=>{
+      const total = invTotal(inv);
+      const remaining = total - inv.paid;
+      const statusLabel = {paid:'مدفوع', partial:'جزئي', unpaid:'غير مدفوع', draft:'مسودة'}[inv.status];
+      return `
+        <tr>
+          <td><b>${inv.no}</b></td>
+          <td>${inv.supplier}</td>
+          <td>${inv.date}</td>
+          <td class="num">${fmt(total)}</td>
+          <td class="num">${fmt(inv.paid)}</td>
+          <td class="num ${remaining>0?'neg':''}">${fmt(remaining)}</td>
+          <td><span class="status ${inv.status}">${statusLabel}</span></td>
+          <td class="row-actions">
+            <button class="icon-btn" onclick="toggleMenu(event, '${inv.no}')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+            </button>
+            <div class="menu" id="menu-${inv.no}">
+              <button onclick="openEditInvoice('${inv.no}')">عرض / تعديل</button>
+              <button onclick="duplicateInvoice('${inv.no}')">نسخ</button>
+              <button class="danger" onclick="askDelete('${inv.no}')">حذف</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+}
+
+function toggleMenu(e, no){
+  e.stopPropagation();
+  document.querySelectorAll('.menu.open').forEach(m=>{ if(m.id !== 'menu-'+no) m.classList.remove('open'); });
+  document.getElementById('menu-'+no).classList.toggle('open');
+}
+document.addEventListener('click', ()=> document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open')));
+
+['searchInput','supplierFilter','statusFilter','dateFrom','dateTo'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', renderList);
+  document.getElementById(id).addEventListener('change', renderList);
+});
+
+/* =========================================================
+   FORM VIEW — CREATE / EDIT
+========================================================== */
+function switchToForm(){
+  document.getElementById('listView').classList.remove('active');
+  document.getElementById('formView').classList.add('active');
+}
+function switchToList(){
+  document.getElementById('formView').classList.remove('active');
+  document.getElementById('listView').classList.add('active');
+  document.getElementById('crumb').innerHTML = 'Voyage ERP / <b>فواتير الشراء</b>';
+  renderList();
+}
+
+function openNewInvoice(){
+  editingInvoiceNo = null;
+  formDirty = false;
+  document.getElementById('formTitle').textContent = 'فاتورة شراء جديدة';
+  document.getElementById('formSub').textContent = 'رقم الفاتورة يُنشأ تلقائيًا عند الحفظ';
+  document.getElementById('fSupplier').value = supplierNames[0];
+  document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('fInvoiceNo').value = 'PI-' + String(nextInvoiceNum).padStart(4,'0');
+  document.getElementById('fNotes').value = '';
+  currentLineItems = [{name:'', cost:0, qty:1, notes:''}];
+  renderLineItems();
+  document.getElementById('crumb').innerHTML = 'Voyage ERP / <a onclick="attemptBack()" style="cursor:pointer;">فواتير الشراء</a> / <b>فاتورة جديدة</b>';
+  switchToForm();
+  formDirty = false;
+}
+
+function openEditInvoice(no){
+  const inv = invoices.find(i=>i.no===no);
+  if(!inv) return;
+  editingInvoiceNo = no;
+  formDirty = false;
+  document.getElementById('formTitle').textContent = 'تعديل فاتورة ' + inv.no;
+  document.getElementById('formSub').textContent = 'المورد: ' + inv.supplier;
+  document.getElementById('fSupplier').value = inv.supplier;
+  document.getElementById('fDate').value = inv.date;
+  document.getElementById('fInvoiceNo').value = inv.no;
+  document.getElementById('fNotes').value = inv.notes;
+  currentLineItems = inv.items.map(i=>({...i}));
+  renderLineItems();
+  document.getElementById('crumb').innerHTML = `Voyage ERP / <a onclick="attemptBack()" style="cursor:pointer;">فواتير الشراء</a> / <b>${inv.no}</b>`;
+  switchToForm();
+  formDirty = false;
+}
+
+function duplicateInvoice(no){
+  const inv = invoices.find(i=>i.no===no);
+  if(!inv) return;
+  openNewInvoice();
+  document.getElementById('fSupplier').value = inv.supplier;
+  currentLineItems = inv.items.map(i=>({...i}));
+  renderLineItems();
+  showToast('تم نسخ عناصر الفاتورة — راجع البيانات قبل الحفظ');
+}
+
+/* ---- line items ---- */
+function renderLineItems(){
+  const tbody = document.getElementById('liTbody');
+  tbody.innerHTML = currentLineItems.map((item, idx)=>{
+    const lineTotal = item.cost * item.qty;
+    return `
+      <tr data-idx="${idx}">
+        <td><input class="li-name" data-f="name" value="${item.name}" placeholder="اسم الخدمة"></td>
+        <td class="num"><input type="number" min="0" step="0.01" data-f="cost" value="${item.cost || ''}" placeholder="0.00"></td>
+        <td class="num"><input type="number" min="1" step="1" data-f="qty" value="${item.qty}"></td>
+        <td class="num"><span class="line-total">${fmt(lineTotal)}</span></td>
+        <td><input data-f="notes" value="${item.notes||''}" placeholder="—"></td>
+        <td class="rm-cell"><button class="icon-btn tiny" onclick="removeRow(${idx})" title="حذف الصف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button></td>
+      </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('tr').forEach(tr=>{
+    const idx = Number(tr.dataset.idx);
+    tr.querySelectorAll('input').forEach((inp, fieldIdx, allInputs)=>{
+      inp.addEventListener('input', ()=>{
+        const f = inp.dataset.f;
+        currentLineItems[idx][f] = (f==='name'||f==='notes') ? inp.value : parseFloat(inp.value)||0;
+        formDirty = true;
+        recalcTotals();
+        const item = currentLineItems[idx];
+        const rowTr = document.querySelector(`tr[data-idx="${idx}"]`);
+        rowTr.querySelector('.line-total').textContent = fmt(item.cost*item.qty);
+      });
+      inp.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          const isLastField = fieldIdx === allInputs.length - 1;
+          const isLastRow = idx === currentLineItems.length - 1;
+          if(isLastField && isLastRow){
+            addRow();
+          } else if(isLastField){
+            document.querySelector(`tr[data-idx="${idx+1}"] input`).focus();
+          } else {
+            allInputs[fieldIdx+1].focus();
+          }
+        }
+      });
+    });
+  });
+  recalcTotals();
+  validateForm();
+}
+
+function addRow(){
+  currentLineItems.push({name:'', cost:0, qty:1, notes:''});
+  formDirty = true;
+  renderLineItems();
+  setTimeout(()=>{
+    const rows = document.querySelectorAll('#liTbody tr');
+    const lastRow = rows[rows.length-1];
+    if(lastRow) lastRow.querySelector('input').focus();
+  }, 0);
+}
+function removeRow(idx){
+  if(currentLineItems.length === 1){ showToast('يجب أن تحتوي الفاتورة على صف واحد على الأقل', 'error'); return; }
+  currentLineItems.splice(idx,1);
+  formDirty = true;
+  renderLineItems();
+}
+document.getElementById('addRowBtn').addEventListener('click', addRow);
+
+function recalcTotals(){
+  const total = currentLineItems.reduce((s,i)=>s+i.cost*i.qty,0);
+  document.getElementById('tGrand').textContent = fmt(total);
+  validateForm();
+}
+
+document.getElementById('fSupplier').addEventListener('change', (e)=>{
+  formDirty = true;
+  if(e.target.value === '__new__'){
+    const name = prompt('اسم المورد الجديد:');
+    if(name && name.trim()){
+      supplierNames.push(name.trim());
+      populateSupplierSelects();
+      document.getElementById('fSupplier').value = name.trim();
+      showToast('تمت إضافة المورد — تابع إنشاء الفاتورة');
+    } else {
+      document.getElementById('fSupplier').value = supplierNames[0];
+    }
+  }
+});
+document.getElementById('fDate').addEventListener('input', ()=> formDirty = true);
+document.getElementById('fNotes').addEventListener('input', ()=> formDirty = true);
+
+function validateForm(){
+  const supplierOk = document.getElementById('fSupplier').value && document.getElementById('fSupplier').value !== '__new__';
+  const itemsOk = currentLineItems.every(i=> i.name.trim().length>0 && i.cost > 0);
+  document.getElementById('saveInvoiceBtn').disabled = !(supplierOk && itemsOk);
+}
+
+/* ---- save / cancel ---- */
+document.getElementById('saveInvoiceBtn').addEventListener('click', ()=> saveInvoice(false));
+document.getElementById('saveDraftBtn').addEventListener('click', ()=> saveInvoice(true));
+
+function saveInvoice(asDraft){
+  const supplier = document.getElementById('fSupplier').value;
+  const date = document.getElementById('fDate').value;
+  const notes = document.getElementById('fNotes').value.trim();
+  const items = currentLineItems.filter(i=>i.name.trim().length>0);
+  if(items.length === 0){ showToast('أضف خدمة واحدة على الأقل', 'error'); return; }
+  const status = asDraft ? 'draft' : 'unpaid';
+
+  if(editingInvoiceNo){
+    const inv = invoices.find(i=>i.no===editingInvoiceNo);
+    Object.assign(inv, {supplier, date, notes, items, status: asDraft ? 'draft' : inv.status});
+    showToast(asDraft ? 'تم حفظ الفاتورة كمسودة' : 'تم تحديث الفاتورة بنجاح');
+  } else {
+    invoices.push({no:document.getElementById('fInvoiceNo').value, supplier, date, notes, items, status, paid:0});
+    nextInvoiceNum++;
+    showToast(asDraft ? 'تم حفظ الفاتورة كمسودة' : 'تم إنشاء الفاتورة بنجاح — تم تحديث رصيد المورد');
+  }
+  formDirty = false;
+  switchToList();
+}
+
+function attemptBack(){
+  if(formDirty){
+    pendingBackAction = switchToList;
+    document.getElementById('discardModal').classList.add('open');
+  } else {
+    switchToList();
+  }
+}
+document.getElementById('backToListBtn').addEventListener('click', attemptBack);
+document.getElementById('cancelFormBtn').addEventListener('click', attemptBack);
+document.getElementById('newInvoiceTopBtn').addEventListener('click', openNewInvoice);
+document.getElementById('stayInFormBtn').addEventListener('click', ()=> document.getElementById('discardModal').classList.remove('open'));
+document.getElementById('discardAndLeaveBtn').addEventListener('click', ()=>{
+  document.getElementById('discardModal').classList.remove('open');
+  formDirty = false;
+  if(pendingBackAction) pendingBackAction();
+});
+
+/* =========================================================
+   DELETE INVOICE
+========================================================== */
+const deleteModal = document.getElementById('deleteModal');
+let deleteTargetNo = null;
+function askDelete(no){
+  deleteTargetNo = no;
+  deleteModal.classList.add('open');
+}
+document.getElementById('cancelDeleteBtn').addEventListener('click', ()=> deleteModal.classList.remove('open'));
+document.getElementById('confirmDeleteBtn').addEventListener('click', ()=>{
+  invoices = invoices.filter(i=>i.no !== deleteTargetNo);
+  deleteModal.classList.remove('open');
+  showToast('تم حذف الفاتورة وتحديث رصيد المورد');
+  renderList();
+});
+
+/* =========================================================
+   SIDEBAR / THEME
+========================================================== */
+document.getElementById('collapseBtn').addEventListener('click', ()=> document.getElementById('sidebar').classList.toggle('collapsed'));
+document.getElementById('themeBtn').addEventListener('click', ()=>{
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+});
+
+/* init */
+renderList();
+</script>
+</body>
+</html>

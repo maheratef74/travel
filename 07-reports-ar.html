@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التقارير · Voyage ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F6F9; --surface:#FFFFFF; --surface-2:#FAFBFC; --border:#E5E8EE;
+    --ink:#171B26; --ink-soft:#5B6270; --ink-faint:#9BA1AF;
+    --navy:#1E2A44; --navy-soft:#2A3A5C; --navy-line:#334467;
+    --gold:#C9A227; --gold-soft:#F4E9C8; --gold-ink:#7A5F0D;
+    --green:#1E7A50; --green-soft:#E3F3EA;
+    --amber:#B7791F; --amber-soft:#FBF0DC;
+    --red:#C23B33; --red-soft:#FBE7E5;
+    --teal:#2C7A7B; --teal-soft:#E1F1F1;
+    --radius-lg:16px; --radius-md:10px; --radius-sm:6px;
+    --shadow-1: 0 1px 2px rgba(23,27,38,.04), 0 4px 14px rgba(23,27,38,.05);
+    --font-display:'Fraunces', serif; --font-body:'Inter', system-ui, sans-serif; --font-mono:'IBM Plex Mono', monospace;
+    --sidebar-w: 248px; --sidebar-w-collapsed: 76px;
+  }
+  [data-theme="dark"]{
+    --bg:#12141B; --surface:#1A1D27; --surface-2:#171923; --border:#2B2F3B;
+    --ink:#EDEFF4; --ink-soft:#A6ACBB; --ink-faint:#6C7283;
+    --navy:#0F1626; --navy-soft:#1A2338; --navy-line:#2A3550;
+    --gold-soft:#3A3220; --green-soft:#153428; --amber-soft:#332612; --red-soft:#3A1E1D; --teal-soft:#122E2E;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ background:var(--bg); color:var(--ink); font-family:var(--font-body); -webkit-font-smoothing:antialiased; font-size:14px; direction:rtl; text-align:right; }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+
+  .shell{ display:flex; min-height:100vh; }
+  .sidebar{ width:var(--sidebar-w); flex-shrink:0; background:var(--navy); color:#DDE3F0; display:flex; flex-direction:column; transition:width .22s ease; position:sticky; top:0; height:100vh; }
+  .sidebar.collapsed{ width:var(--sidebar-w-collapsed); }
+  .brand{ display:flex; align-items:center; gap:10px; padding:20px 18px; border-bottom:1px dashed var(--navy-line); }
+  .brand-mark{ width:32px;height:32px;border-radius:9px; background:linear-gradient(135deg,var(--gold),#8f7318); display:flex;align-items:center;justify-content:center; flex-shrink:0; }
+  .brand-mark svg{width:17px;height:17px;}
+  .brand-name{ font-family:var(--font-display); font-weight:600; font-size:17px; color:#fff; white-space:nowrap; overflow:hidden; }
+  .sidebar.collapsed .brand-name, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-badge{ display:none; }
+  .nav{ flex:1; padding:14px 12px; overflow-y:auto; }
+  .nav-group-label{ font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:#6E7CA0; padding:14px 10px 6px; white-space:nowrap; }
+  .sidebar.collapsed .nav-group-label{ display:none; }
+  .nav-item{ display:flex; align-items:center; gap:12px; padding:10px 10px; margin-bottom:2px; border-radius:var(--radius-sm); color:#B9C2DA; font-size:13.5px; font-weight:500; position:relative; border-left:3px solid transparent; transition:background .15s ease, color .15s ease; }
+  .nav-item svg{ width:18px;height:18px; flex-shrink:0; opacity:.85; }
+  .nav-item:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .nav-item.active{ background:rgba(201,162,39,.14); color:#fff; border-left:3px solid var(--gold); }
+  .nav-item.active svg{ opacity:1; }
+  .nav-label{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nav-badge{ background:rgba(255,255,255,.12); color:#fff; font-size:10.5px; font-weight:600; padding:2px 7px; border-radius:999px; }
+  .nav-item.alert .nav-badge{ background:var(--red); }
+  .sidebar-foot{ padding:12px; border-top:1px dashed var(--navy-line); }
+  .collapse-btn{ width:100%; display:flex; align-items:center; gap:10px; background:transparent; border:none; color:#8D97B5; padding:9px 10px; border-radius:var(--radius-sm); font-size:12.5px; }
+  .collapse-btn:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .collapse-btn svg{ width:16px;height:16px; transition:transform .2s ease; }
+  .sidebar.collapsed .collapse-btn svg{ transform:rotate(180deg); }
+  .sidebar.collapsed .collapse-label{ display:none; }
+
+  .main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .topbar{ height:64px; flex-shrink:0; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:18px; padding:0 24px; position:sticky; top:0; z-index:10; }
+  .crumb{ font-size:13px; color:var(--ink-soft); white-space:nowrap; }
+  .crumb b{ color:var(--ink); font-weight:600; }
+  .search{ flex:1; max-width:380px; display:flex; align-items:center; gap:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:8px 12px; color:var(--ink-faint); }
+  .search svg{ width:15px;height:15px; flex-shrink:0; }
+  .search input{ border:none; outline:none; background:transparent; font-size:13px; color:var(--ink); width:100%; font-family:inherit; }
+  .search kbd{ font-size:10.5px; color:var(--ink-faint); border:1px solid var(--border); border-radius:4px; padding:1px 5px; font-family:var(--font-mono); }
+  .topbar-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+  .btn{ display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600; font-family:inherit; border-radius:var(--radius-sm); border:1px solid var(--border); padding:9px 14px; background:var(--surface); color:var(--ink); transition:filter .12s ease, background .12s ease; }
+  .btn:hover{ background:var(--surface-2); }
+  .btn svg{ width:14px;height:14px; }
+  .btn-primary{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .btn-primary:hover{ filter:brightness(1.12); }
+  .btn-gold{ background:var(--gold); border-color:var(--gold); color:#3A2E06; }
+  .btn-gold:hover{ filter:brightness(1.06); }
+  .btn-sm{ padding:7px 11px; font-size:12.5px; }
+  .icon-btn{ width:36px;height:36px; display:flex; align-items:center; justify-content:center; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); position:relative; }
+  .icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
+  .icon-btn svg{ width:16px;height:16px; }
+  .dot-badge{ position:absolute; top:6px; right:6px; width:7px;height:7px; border-radius:50%; background:var(--red); border:1.5px solid var(--surface); }
+  .avatar{ width:34px;height:34px;border-radius:50%; background:linear-gradient(135deg,var(--teal),#1c5152); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; font-family:var(--font-display); flex-shrink:0; cursor:pointer; }
+
+  .content{ padding:28px 28px 60px; max-width:1440px; width:100%; margin:0 auto; }
+  .page-head{ display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; gap:16px; flex-wrap:wrap; }
+  .page-title{ font-family:var(--font-display); font-size:27px; font-weight:600; margin:0 0 4px; letter-spacing:-.01em; }
+  .page-sub{ color:var(--ink-soft); font-size:13.5px; margin:0; }
+
+  /* ---- Reports layout ---- */
+  .reports-shell{ display:grid; grid-template-columns:220px 1fr; gap:16px; align-items:start; }
+
+  .report-nav{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1); overflow:hidden; position:sticky; top:88px; }
+  .report-nav-item{ display:flex; align-items:center; gap:10px; padding:12px 14px; font-size:13px; font-weight:600; color:var(--ink-soft); border-right:3px solid transparent; border-bottom:1px solid var(--border); }
+  .report-nav-item:last-child{ border-bottom:none; }
+  .report-nav-item svg{ width:16px;height:16px; flex-shrink:0; opacity:.8; }
+  .report-nav-item:hover{ background:var(--surface-2); color:var(--ink); }
+  .report-nav-item.active{ background:var(--gold-soft); color:var(--gold-ink); border-right:3px solid var(--gold); }
+  .report-nav-item.active svg{ opacity:1; }
+
+  .report-main{ min-width:0; }
+
+  .report-toolbar{
+    display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-lg); padding:12px 16px; margin-bottom:14px; flex-wrap:wrap; box-shadow:var(--shadow-1);
+  }
+  .range-toggle{ display:inline-flex; background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:3px; }
+  .range-toggle button{ border:none; background:transparent; font-size:12px; font-weight:600; color:var(--ink-soft); padding:6px 12px; border-radius:999px; font-family:inherit; }
+  .range-toggle button.active{ background:var(--navy); color:#fff; }
+  .toolbar-spacer{ flex:1; }
+  select.entity-select{ background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:8px 12px; font-size:12.8px; color:var(--ink); font-weight:600; min-width:200px; }
+
+  .report-kpis{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:14px; }
+  .kpi-mini{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:14px 16px; box-shadow:var(--shadow-1); }
+  .kpi-mini-label{ font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; margin-bottom:5px; }
+  .kpi-mini-value{ font-family:var(--font-display); font-size:20px; font-weight:600; }
+  .kpi-mini-value.green{ color:var(--green); }
+  .kpi-mini-value.red{ color:var(--red); }
+  .kpi-mini .ccy{ font-size:11px; color:var(--ink-faint); font-weight:500; margin-right:3px; }
+
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1); overflow:hidden; margin-bottom:14px; }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; padding:16px 18px 6px; }
+  .panel-title{ font-size:14.5px; font-weight:700; }
+  .panel-body{ padding:6px 18px 18px; }
+
+  .table-scroll{ overflow-x:auto; }
+  .data-table{ width:100%; border-collapse:collapse; min-width:640px; }
+  .data-table thead th{ text-align:right; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; padding:11px 14px; border-bottom:1px solid var(--border); background:var(--surface-2); cursor:pointer; white-space:nowrap; }
+  .data-table thead th.num{ text-align:left; }
+  .data-table tbody td{ padding:11px 14px; border-bottom:1px solid var(--border); font-size:13px; }
+  .data-table tbody tr:last-child td{ border-bottom:none; }
+  .data-table tbody tr:hover{ background:var(--surface-2); }
+  .data-table td.num{ text-align:left; font-family:var(--font-mono); }
+  .data-table td.num.profit{ color:var(--green); font-weight:600; }
+
+  .status{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 9px 3px 8px; border-radius:999px; }
+  .status::before{ content:''; width:5px;height:5px;border-radius:50%; }
+  .status.paid{ background:var(--green-soft); color:var(--green); }
+  .status.paid::before{ background:var(--green); }
+  .status.partial{ background:var(--amber-soft); color:var(--amber); }
+  .status.partial::before{ background:var(--amber); }
+  .status.unpaid{ background:var(--red-soft); color:var(--red); }
+  .status.unpaid::before{ background:var(--red); }
+
+  /* ledger */
+  .ledger-table{ width:100%; border-collapse:collapse; }
+  .ledger-table th{ text-align:right; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; padding:10px 12px; border-bottom:2px solid var(--border); }
+  .ledger-table th.num{ text-align:left; }
+  .ledger-table td{ padding:10px 12px; border-bottom:1px solid var(--border); font-size:12.8px; font-family:var(--font-mono); }
+  .ledger-table td.desc{ font-family:var(--font-body); }
+  .ledger-table td.num{ text-align:left; }
+  .ledger-table td.debit{ color:var(--red); }
+  .ledger-table td.credit{ color:var(--green); }
+  .ledger-table td.balance{ font-weight:700; }
+  .letterhead{ display:flex; justify-content:space-between; align-items:flex-start; padding:4px 4px 16px; border-bottom:1px dashed var(--border); margin-bottom:14px; }
+  .letterhead .lh-brand{ font-family:var(--font-display); font-size:18px; font-weight:700; }
+  .letterhead .lh-meta{ font-size:11.5px; color:var(--ink-soft); text-align:left; line-height:1.6; }
+
+  /* rank list */
+  .rank-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+  .rank-row:last-child{ border-bottom:none; }
+  .rank-num{ width:22px; font-family:var(--font-mono); font-size:12px; color:var(--ink-faint); font-weight:600; }
+  .rank-info{ flex:1; min-width:0; }
+  .rank-name{ font-size:13.3px; font-weight:600; margin-bottom:5px; }
+  .rank-bar-track{ height:6px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+  .rank-bar-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--gold),#a9891f); }
+  .rank-value{ font-family:var(--font-mono); font-size:13px; font-weight:600; white-space:nowrap; }
+
+  .empty-note{ text-align:center; padding:40px 20px; color:var(--ink-faint); font-size:13px; }
+  .foot-note{ text-align:center; font-size:11.5px; color:var(--ink-faint); padding:24px 0 6px; }
+
+  @media (max-width: 1024px){
+    .reports-shell{ grid-template-columns:1fr; }
+    .report-nav{ position:static; }
+    .report-nav{ display:flex; overflow-x:auto; }
+    .report-nav-item{ border-bottom:none; border-left:1px solid var(--border); white-space:nowrap; }
+    .report-nav-item.active{ border-right:none; border-bottom:3px solid var(--gold); }
+    .report-kpis{ grid-template-columns:1fr; }
+  }
+  @media (max-width: 720px){
+    .sidebar{ position:fixed; z-index:50; transform:translateX(-100%); }
+    .sidebar.mobile-open{ transform:translateX(0); }
+    .search{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#221a04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-8 20-3-9-9-3z"/></svg></div>
+      <div class="brand-name">Voyage&nbsp;ERP</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group-label">مساحة العمل</div>
+      <a class="nav-item" href="01-dashboard-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="nav-label">لوحة التحكم</span>
+      </a>
+      <a class="nav-item" href="02-companies-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/><path d="M17 21V11l4-2v12"/></svg>
+        <span class="nav-label">الشركات</span>
+      </a>
+      <a class="nav-item" href="03-customers-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="18" cy="8.5" r="2.7"/><path d="M15.5 14.3c2.9.4 4.9 2.5 5 5.7"/></svg>
+        <span class="nav-label">العملاء</span>
+      </a>
+      <div class="nav-group-label">المعاملات</div>
+      <a class="nav-item" href="05-purchase-invoices-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l3 3 3-3"/><path d="M12 11v7"/></svg>
+        <span class="nav-label">فواتير الشراء</span>
+      </a>
+      <a class="nav-item" href="04-sales-invoices-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l3-3 3 3"/><path d="M12 18v-7"/></svg>
+        <span class="nav-label">فواتير البيع</span>
+      </a>
+      <a class="nav-item" href="06-customer-payments-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        <span class="nav-label">دفعات العملاء</span>
+      </a>
+      <div class="nav-group-label">التقارير</div>
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12.5" y="8" width="3" height="10"/><rect x="18" y="5" width="3" height="13"/></svg>
+        <span class="nav-label">التقارير</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="nav-label">الإعدادات</span>
+      </a>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="collapse-btn" id="collapseBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span class="collapse-label">إخفاء</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Voyage ERP / <b>التقارير</b></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" placeholder="البحث…">
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="الإشعارات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="dot-badge"></span>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="تبديل الوضع الليلي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        </button>
+        <div class="avatar" title="منى زكي">منى</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">التقارير</h1>
+          <p class="page-sub">تحليلات مالية شاملة قابلة للتصدير، لأي فترة زمنية.</p>
+        </div>
+      </div>
+
+      <div class="reports-shell">
+        <!-- ---- Report Navigator ---- -->
+        <nav class="report-nav" id="reportNav">
+          <a class="report-nav-item active" data-report="sales">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+            تقرير المبيعات
+          </a>
+          <a class="report-nav-item" data-report="purchases">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/><path d="M17 21V11l4-2v12"/></svg>
+            تقرير المشتريات
+          </a>
+          <a class="report-nav-item" data-report="profit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+            تقرير الأرباح
+          </a>
+          <a class="report-nav-item" data-report="customerStatement">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg>
+            كشف حساب عميل
+          </a>
+          <a class="report-nav-item" data-report="supplierStatement">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/></svg>
+            كشف حساب مورد
+          </a>
+          <a class="report-nav-item" data-report="topCustomers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V11M13 21V6M18 21v-8M3 21h18"/></svg>
+            أفضل العملاء
+          </a>
+          <a class="report-nav-item" data-report="topSuppliers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V11M13 21V6M18 21v-8M3 21h18"/></svg>
+            أفضل الموردين
+          </a>
+          <a class="report-nav-item" data-report="dailyMonthly">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 3v3M16 3v3"/></svg>
+            المبيعات اليومية/الشهرية
+          </a>
+        </nav>
+
+        <!-- ---- Report Main ---- -->
+        <div class="report-main">
+          <div class="report-toolbar">
+            <div class="range-toggle" id="rangeToggle">
+              <button data-range="month" class="active">هذا الشهر</button>
+              <button data-range="quarter">هذا الربع</button>
+              <button data-range="year">هذه السنة</button>
+              <button data-range="all">الكل</button>
+            </div>
+            <div id="entityPicker" style="display:none;">
+              <select class="entity-select" id="entitySelect"></select>
+            </div>
+            <div class="toolbar-spacer"></div>
+            <button class="btn btn-sm" id="printBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              طباعة
+            </button>
+            <button class="btn btn-sm" id="exportCsvBtn">CSV</button>
+            <button class="btn btn-gold btn-sm" id="exportPdfBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              تصدير PDF
+            </button>
+          </div>
+
+          <div id="reportBody"></div>
+
+          <footer class="foot-note">Voyage ERP · نموذج مواصفات التصميم · جميع الأرقام توضيحية</footer>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DATA MODEL — consistent with prior pages
+========================================================== */
+const customerNames = ['أحمد حسن','سارة مصطفى','يوسف فتحي','رنا غابر','كريم السيد'];
+const supplierNames = ['مصر للطيران','هيلتون القاهرة','منتجعات البحر الأحمر','شركة رحلات النيل','خدمة تأشيرة شنغن'];
+
+const salesInvoices = [
+  {no:'SI-1015', customer:'أحمد حسن', date:'2026-05-20', total:14500, profit:3500, status:'paid'},
+  {no:'SI-1042', customer:'أحمد حسن', date:'2026-07-14', total:6500,  profit:1500, status:'paid'},
+  {no:'SI-1041', customer:'سارة مصطفى', date:'2026-07-11', total:9200,  profit:2000, status:'partial'},
+  {no:'SI-1040', customer:'يوسف فتحي', date:'2026-07-10', total:3100,  profit:700,  status:'unpaid'},
+  {no:'SI-1039', customer:'رنا غابر', date:'2026-07-08', total:14800, profit:3300, status:'paid'},
+  {no:'SI-1038', customer:'كريم السيد', date:'2026-07-06', total:21300, profit:5100, status:'partial'},
+];
+
+const purchaseInvoices = [
+  {no:'PI-0231', supplier:'مصر للطيران', date:'2026-07-12', total:100000, status:'unpaid'},
+  {no:'PI-0230', supplier:'هيلتون القاهرة', date:'2026-07-10', total:42500,  status:'paid'},
+  {no:'PI-0229', supplier:'خدمة تأشيرة شنغن', date:'2026-07-05', total:6800,   status:'paid'},
+  {no:'PI-0228', supplier:'منتجعات البحر الأحمر', date:'2026-07-03', total:58200,  status:'partial'},
+  {no:'PI-0227', supplier:'شركة رحلات النيل', date:'2026-06-30', total:31000,  status:'paid'},
+];
+
+const payments = [
+  {customer:'أحمد حسن', invoice:'SI-1015', amount:14500, date:'2026-05-22'},
+  {customer:'رنا غابر', invoice:'SI-1039', amount:14800, date:'2026-07-09'},
+  {customer:'كريم السيد', invoice:'SI-1038', amount:8000,  date:'2026-07-07'},
+  {customer:'سارة مصطفى', invoice:'SI-1041', amount:5000,  date:'2026-07-12'},
+  {customer:'أحمد حسن', invoice:'SI-1042', amount:6500,  date:'2026-07-14'},
+  {customer:'كريم السيد', invoice:'SI-1038', amount:4000,  date:'2026-07-15'},
+];
+
+const supplierPayments = [
+  {supplier:'هيلتون القاهرة', invoice:'PI-0230', amount:42500, date:'2026-07-11'},
+  {supplier:'خدمة تأشيرة شنغن', invoice:'PI-0229', amount:6800,  date:'2026-07-06'},
+  {supplier:'منتجعات البحر الأحمر', invoice:'PI-0228', amount:32000, date:'2026-07-04'},
+  {supplier:'شركة رحلات النيل', invoice:'PI-0227', amount:31000, date:'2026-07-01'},
+];
+
+const months = ['أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو'];
+const monthlySales = [820,910,860,1020,1180,1240,1005,1310,1150,1275,1190,1284];
+const monthlyProfit = [190,210,198,236,268,281,232,298,265,298,278,312];
+
+const statusLabel = {paid:'مدفوع', partial:'جزئي', unpaid:'غير مدفوع'};
+
+/* =========================================================
+   HELPERS
+========================================================== */
+function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+function arDate(d){ return new Date(d).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'}); }
+function showToast(msg){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = `position:fixed;bottom:22px;left:22px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:999;max-width:320px;direction:rtl;text-align:right;`;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .3s ease'; t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+function buildLineChart(values, labels, color, width=900, height=200){
+  const pad = {t:14,r:10,b:24,l:10};
+  const w = width - pad.l - pad.r, h = height - pad.t - pad.b;
+  const max = Math.max(...values) * 1.15;
+  const stepX = w / (values.length - 1);
+  let path = '';
+  values.forEach((v,i)=>{
+    const x = pad.l + i*stepX, y = pad.t + h - (v/max)*h;
+    path += (i===0?`M${x},${y}`:` L${x},${y}`);
+  });
+  let area = path + ` L${pad.l+(values.length-1)*stepX},${pad.t+h} L${pad.l},${pad.t+h} Z`;
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="none">`;
+  for(let i=0;i<=3;i++){ const y = pad.t+(h/3)*i; svg += `<line x1="${pad.l}" y1="${y}" x2="${width-pad.r}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`; }
+  svg += `<path d="${area}" fill="${color}" opacity="0.14"/>`;
+  svg += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  values.forEach((v,i)=>{ const x = pad.l+i*stepX, y = pad.t+h-(v/max)*h; svg += `<circle cx="${x}" cy="${y}" r="3" fill="var(--surface)" stroke="${color}" stroke-width="2"/>`; });
+  labels.forEach((m,i)=>{ if(i%2!==0) return; const x = pad.l+i*stepX; svg += `<text x="${x}" y="${height-6}" font-size="10" fill="var(--ink-faint)" text-anchor="middle" font-family="Inter">${m}</text>`; });
+  svg += `</svg>`;
+  return svg;
+}
+
+function buildBarChart(values, labels, colorFn, width=900, height=200){
+  const pad = {t:14,r:8,b:24,l:8};
+  const w = width - pad.l - pad.r, h = height - pad.t - pad.b;
+  const max = Math.max(...values) * 1.2;
+  const gap = 16;
+  const barW = (w - gap*(values.length-1)) / values.length;
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="none">`;
+  for(let i=0;i<=3;i++){ const y = pad.t+(h/3)*i; svg += `<line x1="${pad.l}" y1="${y}" x2="${width-pad.r}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`; }
+  values.forEach((v,i)=>{
+    const barH = (v/max)*h, x = pad.l+i*(barW+gap), y = pad.t+h-barH;
+    svg += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="${colorFn(v,i)}" opacity="0.9"/>`;
+    svg += `<text x="${x+barW/2}" y="${height-6}" font-size="10" fill="var(--ink-faint)" text-anchor="middle" font-family="Inter">${labels[i]}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+/* =========================================================
+   REPORT RENDERERS
+========================================================== */
+function renderSalesReport(){
+  const totalSales = salesInvoices.reduce((s,i)=>s+i.total,0);
+  const totalProfit = salesInvoices.reduce((s,i)=>s+i.profit,0);
+  return `
+    <div class="report-kpis">
+      <div class="kpi-mini"><div class="kpi-mini-label">إجمالي المبيعات</div><div class="kpi-mini-value">${fmt(totalSales)}<span class="ccy"> ج.م</span></div></div>
+      <div class="kpi-mini"><div class="kpi-mini-label">إجمالي الربح</div><div class="kpi-mini-value green">${fmt(totalProfit)}<span class="ccy"> ج.م</span></div></div>
+      <div class="kpi-mini"><div class="kpi-mini-label">عدد الفواتير</div><div class="kpi-mini-value">${salesInvoices.length}</div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">اتجاه المبيعات</div></div><div class="panel-body">${buildLineChart(monthlySales, months, 'var(--gold)')}</div></div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">تفاصيل الفواتير</div></div>
+      <div class="panel-body table-scroll">
+        <table class="data-table">
+          <thead><tr><th>الفاتورة</th><th>العميل</th><th>التاريخ</th><th class="num">الإجمالي</th><th class="num">الربح</th><th>الحالة</th></tr></thead>
+          <tbody>${salesInvoices.map(i=>`<tr><td>${i.no}</td><td>${i.customer}</td><td>${arDate(i.date)}</td><td class="num">${fmt(i.total)}</td><td class="num profit">${fmt(i.profit)}</td><td><span class="status ${i.status}">${statusLabel[i.status]}</span></td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderPurchaseReport(){
+  const totalPurchases = purchaseInvoices.reduce((s,i)=>s+i.total,0);
+  return `
+    <div class="report-kpis">
+      <div class="kpi-mini"><div class="kpi-mini-label">إجمالي المشتريات</div><div class="kpi-mini-value">${fmt(totalPurchases)}<span class="ccy"> ج.م</span></div></div>
+      <div class="kpi-mini"><div class="kpi-mini-label">عدد الفواتير</div><div class="kpi-mini-value">${purchaseInvoices.length}</div></div>
+      <div class="kpi-mini"><div class="kpi-mini-label">متوسط قيمة الفاتورة</div><div class="kpi-mini-value">${fmt(totalPurchases/purchaseInvoices.length)}<span class="ccy"> ج.م</span></div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">اتجاه المشتريات</div></div><div class="panel-body">${buildBarChart(purchaseInvoices.map(i=>i.total), purchaseInvoices.map(i=>i.no.replace('PI-','')), ()=> 'var(--navy-line)')}</div></div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">تفاصيل الفواتير</div></div>
+      <div class="panel-body table-scroll">
+        <table class="data-table">
+          <thead><tr><th>الفاتورة</th><th>المورد</th><th>التاريخ</th><th class="num">الإجمالي</th><th>الحالة</th></tr></thead>
+          <tbody>${purchaseInvoices.map(i=>`<tr><td>${i.no}</td><td>${i.supplier}</td><td>${arDate(i.date)}</td><td class="num">${fmt(i.total)}</td><td><span class="status ${i.status}">${statusLabel[i.status]}</span></td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderProfitReport(){
+  const totalProfit = salesInvoices.reduce((s,i)=>s+i.profit,0);
+  const totalSales = salesInvoices.reduce((s,i)=>s+i.total,0);
+  const margin = (totalProfit/totalSales*100).toFixed(1);
+  return `
+    <div class="report-kpis">
+      <div class="kpi-mini"><div class="kpi-mini-label">إجمالي الربح</div><div class="kpi-mini-value green">${fmt(totalProfit)}<span class="ccy"> ج.م</span></div></div>
+      <div class="kpi-mini"><div class="kpi-mini-label">هامش الربح</div><div class="kpi-mini-value">${margin}%</div></div>
+      <div class="kpi-mini"><div class="kpi-mini-label">متوسط الربح لكل فاتورة</div><div class="kpi-mini-value">${fmt(totalProfit/salesInvoices.length)}<span class="ccy"> ج.م</span></div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">اتجاه الربح الشهري</div></div><div class="panel-body">${buildBarChart(monthlyProfit, months, (v)=> v >= (monthlyProfit.reduce((a,b)=>a+b,0)/monthlyProfit.length)*0.85 ? 'var(--green)' : 'var(--amber)')}</div></div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">الربح حسب الفاتورة</div></div>
+      <div class="panel-body table-scroll">
+        <table class="data-table">
+          <thead><tr><th>الفاتورة</th><th>العميل</th><th class="num">الإجمالي</th><th class="num">الربح</th><th class="num">الهامش</th></tr></thead>
+          <tbody>${salesInvoices.map(i=>`<tr><td>${i.no}</td><td>${i.customer}</td><td class="num">${fmt(i.total)}</td><td class="num profit">${fmt(i.profit)}</td><td class="num">${(i.profit/i.total*100).toFixed(0)}%</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderCustomerStatement(){
+  const name = document.getElementById('entitySelect').value || customerNames[0];
+  const invs = salesInvoices.filter(i=>i.customer===name).sort((a,b)=>a.date.localeCompare(b.date));
+  const pays = payments.filter(p=>p.customer===name).sort((a,b)=>a.date.localeCompare(b.date));
+  const entries = [
+    ...invs.map(i=>({date:i.date, desc:`فاتورة بيع ${i.no}`, debit:i.total, credit:0})),
+    ...pays.map(p=>({date:p.date, desc:`دفعة — ${p.invoice||'عامة'}`, debit:0, credit:p.amount})),
+  ].sort((a,b)=>a.date.localeCompare(b.date));
+  let balance = 0;
+  const rows = entries.map(e=>{ balance += e.debit - e.credit; return {...e, balance}; });
+  const totalDebit = entries.reduce((s,e)=>s+e.debit,0);
+  const totalCredit = entries.reduce((s,e)=>s+e.credit,0);
+  return `
+    <div class="panel">
+      <div class="panel-body">
+        <div class="letterhead">
+          <div class="lh-brand">Voyage ERP</div>
+          <div class="lh-meta">كشف حساب عميل<br>${name}<br>بتاريخ 18 يوليو 2026</div>
+        </div>
+        <table class="ledger-table">
+          <thead><tr><th>التاريخ</th><th>البيان</th><th class="num">مدين</th><th class="num">دائن</th><th class="num">الرصيد</th></tr></thead>
+          <tbody>
+            ${rows.length ? rows.map(r=>`<tr><td>${arDate(r.date)}</td><td class="desc">${r.desc}</td><td class="num debit">${r.debit?fmt(r.debit):'—'}</td><td class="num credit">${r.credit?fmt(r.credit):'—'}</td><td class="num balance">${fmt(r.balance)}</td></tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--ink-faint);padding:24px;">لا توجد حركات لهذا العميل</td></tr>`}
+          </tbody>
+          <tfoot><tr><td colspan="2" style="font-weight:700;">الإجمالي</td><td class="num debit" style="font-weight:700;">${fmt(totalDebit)}</td><td class="num credit" style="font-weight:700;">${fmt(totalCredit)}</td><td class="num balance">${fmt(balance)}</td></tr></tfoot>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderSupplierStatement(){
+  const name = document.getElementById('entitySelect').value || supplierNames[0];
+  const invs = purchaseInvoices.filter(i=>i.supplier===name).sort((a,b)=>a.date.localeCompare(b.date));
+  const pays = supplierPayments.filter(p=>p.supplier===name).sort((a,b)=>a.date.localeCompare(b.date));
+  const entries = [
+    ...invs.map(i=>({date:i.date, desc:`فاتورة شراء ${i.no}`, debit:i.total, credit:0})),
+    ...pays.map(p=>({date:p.date, desc:`دفعة — ${p.invoice}`, debit:0, credit:p.amount})),
+  ].sort((a,b)=>a.date.localeCompare(b.date));
+  let balance = 0;
+  const rows = entries.map(e=>{ balance += e.debit - e.credit; return {...e, balance}; });
+  const totalDebit = entries.reduce((s,e)=>s+e.debit,0);
+  const totalCredit = entries.reduce((s,e)=>s+e.credit,0);
+  return `
+    <div class="panel">
+      <div class="panel-body">
+        <div class="letterhead">
+          <div class="lh-brand">Voyage ERP</div>
+          <div class="lh-meta">كشف حساب مورد<br>${name}<br>بتاريخ 18 يوليو 2026</div>
+        </div>
+        <table class="ledger-table">
+          <thead><tr><th>التاريخ</th><th>البيان</th><th class="num">مدين</th><th class="num">دائن</th><th class="num">الرصيد</th></tr></thead>
+          <tbody>
+            ${rows.length ? rows.map(r=>`<tr><td>${arDate(r.date)}</td><td class="desc">${r.desc}</td><td class="num debit">${r.debit?fmt(r.debit):'—'}</td><td class="num credit">${r.credit?fmt(r.credit):'—'}</td><td class="num balance">${fmt(r.balance)}</td></tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--ink-faint);padding:24px;">لا توجد حركات لهذا المورد</td></tr>`}
+          </tbody>
+          <tfoot><tr><td colspan="2" style="font-weight:700;">الإجمالي</td><td class="num debit" style="font-weight:700;">${fmt(totalDebit)}</td><td class="num credit" style="font-weight:700;">${fmt(totalCredit)}</td><td class="num balance">${fmt(balance)}</td></tr></tfoot>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderTopEntities(kind){
+  const isCustomers = kind === 'topCustomers';
+  const names = isCustomers ? customerNames : supplierNames;
+  const totals = names.map(n=>{
+    const sum = isCustomers
+      ? salesInvoices.filter(i=>i.customer===n).reduce((s,i)=>s+i.total,0)
+      : purchaseInvoices.filter(i=>i.supplier===n).reduce((s,i)=>s+i.total,0);
+    return {name:n, value:sum};
+  }).sort((a,b)=>b.value-a.value);
+  const max = Math.max(...totals.map(t=>t.value), 1);
+  return `
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">${isCustomers?'ترتيب العملاء حسب إجمالي الشراء':'ترتيب الموردين حسب إجمالي الشراء منهم'}</div></div>
+      <div class="panel-body">
+        ${totals.map((t,i)=>`
+          <div class="rank-row">
+            <div class="rank-num">${String(i+1).padStart(2,'0')}</div>
+            <div class="rank-info">
+              <div class="rank-name">${t.name}</div>
+              <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${(t.value/max*100).toFixed(0)}%"></div></div>
+            </div>
+            <div class="rank-value">${fmt(t.value)}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderDailyMonthly(){
+  return `
+    <div class="report-kpis">
+      <div class="kpi-mini"><div class="kpi-mini-label">أعلى شهر مبيعات</div><div class="kpi-mini-value">${months[monthlySales.indexOf(Math.max(...monthlySales))]}</div></div>
+      <div class="kpi-mini"><div class="kpi-mini-label">متوسط المبيعات الشهري</div><div class="kpi-mini-value">${fmt(monthlySales.reduce((a,b)=>a+b,0)/monthlySales.length*1000)}<span class="ccy"> ج.م</span></div></div>
+      <div class="kpi-mini"><div class="kpi-mini-label">نمو آخر شهر</div><div class="kpi-mini-value green">+${(((monthlySales[11]-monthlySales[10])/monthlySales[10])*100).toFixed(1)}%</div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div class="panel-title">المبيعات الشهرية (آخر 12 شهرًا)</div></div><div class="panel-body">${buildLineChart(monthlySales, months, 'var(--gold)')}</div></div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title">التفصيل الشهري</div></div>
+      <div class="panel-body table-scroll">
+        <table class="data-table">
+          <thead><tr><th>الشهر</th><th class="num">المبيعات (ألف ج.م)</th><th class="num">الربح (ألف ج.م)</th></tr></thead>
+          <tbody>${months.map((m,i)=>`<tr><td>${m}</td><td class="num">${monthlySales[i]}</td><td class="num profit">${monthlyProfit[i]}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+   NAV / STATE
+========================================================== */
+const renderers = {
+  sales: renderSalesReport,
+  purchases: renderPurchaseReport,
+  profit: renderProfitReport,
+  customerStatement: renderCustomerStatement,
+  supplierStatement: renderSupplierStatement,
+  topCustomers: ()=>renderTopEntities('topCustomers'),
+  topSuppliers: ()=>renderTopEntities('topSuppliers'),
+  dailyMonthly: renderDailyMonthly,
+};
+let currentReport = 'sales';
+
+function renderCurrent(){
+  document.getElementById('reportBody').innerHTML = renderers[currentReport]();
+}
+
+function setupEntityPicker(){
+  const wrap = document.getElementById('entityPicker');
+  const sel = document.getElementById('entitySelect');
+  if(currentReport === 'customerStatement'){
+    wrap.style.display = 'block';
+    sel.innerHTML = customerNames.map(n=>`<option value="${n}">${n}</option>`).join('');
+  } else if(currentReport === 'supplierStatement'){
+    wrap.style.display = 'block';
+    sel.innerHTML = supplierNames.map(n=>`<option value="${n}">${n}</option>`).join('');
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+document.getElementById('reportNav').addEventListener('click', (e)=>{
+  const item = e.target.closest('.report-nav-item');
+  if(!item) return;
+  document.querySelectorAll('.report-nav-item').forEach(i=>i.classList.remove('active'));
+  item.classList.add('active');
+  currentReport = item.dataset.report;
+  setupEntityPicker();
+  renderCurrent();
+});
+
+document.getElementById('entitySelect').addEventListener('change', renderCurrent);
+
+document.getElementById('rangeToggle').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  document.querySelectorAll('#rangeToggle button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast('تم تحديث النطاق الزمني — البيانات المعروضة توضيحية');
+});
+
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+document.getElementById('exportCsvBtn').addEventListener('click', ()=> showToast('تم تصدير التقرير بصيغة CSV'));
+document.getElementById('exportPdfBtn').addEventListener('click', ()=> showToast('جاري إنشاء ملف PDF للتحميل…'));
+
+document.getElementById('collapseBtn').addEventListener('click', ()=> document.getElementById('sidebar').classList.toggle('collapsed'));
+document.getElementById('themeBtn').addEventListener('click', ()=>{
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+});
+
+/* INIT */
+setupEntityPicker();
+renderCurrent();
+</script>
+</body>
+</html>

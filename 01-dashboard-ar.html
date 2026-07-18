@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم · Voyage ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ---- Token system ---- */
+    --bg:#F5F6F9;
+    --surface:#FFFFFF;
+    --surface-2:#FAFBFC;
+    --border:#E5E8EE;
+    --ink:#171B26;
+    --ink-soft:#5B6270;
+    --ink-faint:#9BA1AF;
+
+    --navy:#1E2A44;
+    --navy-soft:#2A3A5C;
+    --navy-line:#334467;
+
+    --gold:#C9A227;
+    --gold-soft:#F4E9C8;
+    --gold-ink:#7A5F0D;
+
+    --green:#1E7A50;
+    --green-soft:#E3F3EA;
+    --amber:#B7791F;
+    --amber-soft:#FBF0DC;
+    --red:#C23B33;
+    --red-soft:#FBE7E5;
+    --teal:#2C7A7B;
+    --teal-soft:#E1F1F1;
+
+    --radius-lg:16px;
+    --radius-md:10px;
+    --radius-sm:6px;
+    --shadow-1: 0 1px 2px rgba(23,27,38,.04), 0 4px 14px rgba(23,27,38,.05);
+
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+
+    --sidebar-w: 248px;
+    --sidebar-w-collapsed: 76px;
+  }
+
+  [data-theme="dark"]{
+    --bg:#12141B;
+    --surface:#1A1D27;
+    --surface-2:#171923;
+    --border:#2B2F3B;
+    --ink:#EDEFF4;
+    --ink-soft:#A6ACBB;
+    --ink-faint:#6C7283;
+    --navy:#0F1626;
+    --navy-soft:#1A2338;
+    --navy-line:#2A3550;
+    --gold-soft:#3A3220;
+    --green-soft:#153428;
+    --amber-soft:#332612;
+    --red-soft:#3A1E1D;
+    --teal-soft:#122E2E;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    font-size:14px;
+    direction:rtl;
+    text-align:right;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    font-weight:600;
+  }
+
+  /* ================= SHELL ================= */
+  .shell{ display:flex; min-height:100vh; }
+
+  /* ---- Sidebar ---- */
+  .sidebar{
+    width:var(--sidebar-w);
+    flex-shrink:0;
+    background:var(--navy);
+    color:#DDE3F0;
+    display:flex;
+    flex-direction:column;
+    transition:width .22s ease;
+    position:sticky; top:0; height:100vh;
+  }
+  .sidebar.collapsed{ width:var(--sidebar-w-collapsed); }
+
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    padding:20px 18px;
+    border-bottom:1px dashed var(--navy-line);
+  }
+  .brand-mark{
+    width:32px;height:32px;border-radius:9px;
+    background:linear-gradient(135deg,var(--gold),#8f7318);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .brand-mark svg{width:17px;height:17px;}
+  .brand-name{
+    font-family:var(--font-display);
+    font-weight:600; font-size:17px; color:#fff;
+    white-space:nowrap; overflow:hidden;
+  }
+  .sidebar.collapsed .brand-name, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-badge{ display:none; }
+
+  .nav{ flex:1; padding:14px 12px; overflow-y:auto; }
+  .nav-group-label{
+    font-size:10.5px; letter-spacing:.09em; text-transform:uppercase;
+    color:#6E7CA0; padding:14px 10px 6px;
+    white-space:nowrap;
+  }
+  .sidebar.collapsed .nav-group-label{ display:none; }
+
+  .nav-item{
+    display:flex; align-items:center; gap:12px;
+    padding:10px 10px; margin-bottom:2px;
+    border-radius:var(--radius-sm);
+    color:#B9C2DA; font-size:13.5px; font-weight:500;
+    position:relative;
+    border-left:3px solid transparent;
+    transition:background .15s ease, color .15s ease;
+  }
+  .nav-item svg{ width:18px;height:18px; flex-shrink:0; opacity:.85; }
+  .nav-item:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .nav-item.active{
+    background:rgba(201,162,39,.14);
+    color:#fff;
+    border-left:3px solid var(--gold);
+  }
+  .nav-item.active svg{ opacity:1; }
+  .nav-label{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nav-badge{
+    background:rgba(255,255,255,.12); color:#fff;
+    font-size:10.5px; font-weight:600;
+    padding:2px 7px; border-radius:999px;
+  }
+  .nav-item.alert .nav-badge{ background:var(--red); }
+
+  .sidebar-foot{
+    padding:12px; border-top:1px dashed var(--navy-line);
+  }
+  .collapse-btn{
+    width:100%; display:flex; align-items:center; gap:10px;
+    background:transparent; border:none; color:#8D97B5;
+    padding:9px 10px; border-radius:var(--radius-sm); font-size:12.5px;
+  }
+  .collapse-btn:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .collapse-btn svg{ width:16px;height:16px; transition:transform .2s ease; }
+  .sidebar.collapsed .collapse-btn svg{ transform:rotate(180deg); }
+  .sidebar.collapsed .collapse-label{ display:none; }
+
+  /* ---- Main column ---- */
+  .main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+
+  .topbar{
+    height:64px; flex-shrink:0;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:18px;
+    padding:0 24px;
+    position:sticky; top:0; z-index:10;
+  }
+  .crumb{ font-size:13px; color:var(--ink-soft); white-space:nowrap; }
+  .crumb b{ color:var(--ink); font-weight:600; }
+
+  .search{
+    flex:1; max-width:380px;
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:var(--radius-md); padding:8px 12px;
+    color:var(--ink-faint);
+  }
+  .search svg{ width:15px;height:15px; flex-shrink:0; }
+  .search input{
+    border:none; outline:none; background:transparent; font-size:13px;
+    color:var(--ink); width:100%; font-family:inherit;
+  }
+  .search kbd{
+    font-size:10.5px; color:var(--ink-faint); border:1px solid var(--border);
+    border-radius:4px; padding:1px 5px; font-family:var(--font-mono);
+  }
+
+  .topbar-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:13px; font-weight:600; font-family:inherit;
+    border-radius:var(--radius-sm); border:1px solid var(--border);
+    padding:9px 14px; background:var(--surface); color:var(--ink);
+    transition:filter .12s ease, background .12s ease;
+  }
+  .btn:hover{ background:var(--surface-2); }
+  .btn svg{ width:14px;height:14px; }
+  .btn-primary{
+    background:var(--navy); border-color:var(--navy); color:#fff;
+  }
+  .btn-primary:hover{ filter:brightness(1.12); }
+  .btn-gold{
+    background:var(--gold); border-color:var(--gold); color:#3A2E06;
+  }
+  .btn-gold:hover{ filter:brightness(1.06); }
+
+  .icon-btn{
+    width:36px;height:36px; display:flex; align-items:center; justify-content:center;
+    border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface);
+    color:var(--ink-soft); position:relative;
+  }
+  .icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
+  .icon-btn svg{ width:16px;height:16px; }
+  .dot-badge{
+    position:absolute; top:6px; right:6px; width:7px;height:7px; border-radius:50%;
+    background:var(--red); border:1.5px solid var(--surface);
+  }
+
+  .avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(135deg,var(--teal),#1c5152);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; font-weight:700; font-family:var(--font-display);
+    flex-shrink:0; cursor:pointer;
+  }
+
+  /* ---- Content ---- */
+  .content{ padding:28px 28px 60px; max-width:1440px; width:100%; margin:0 auto; }
+
+  .page-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    margin-bottom:22px; gap:16px; flex-wrap:wrap;
+  }
+  .page-title{
+    font-family:var(--font-display); font-size:27px; font-weight:600; margin:0 0 4px;
+    letter-spacing:-.01em;
+  }
+  .page-sub{ color:var(--ink-soft); font-size:13.5px; margin:0; }
+
+  .range-toggle{
+    display:inline-flex; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:999px; padding:3px;
+  }
+  .range-toggle button{
+    border:none; background:transparent; font-size:12.5px; font-weight:600;
+    color:var(--ink-soft); padding:6px 13px; border-radius:999px; font-family:inherit;
+  }
+  .range-toggle button.active{ background:var(--navy); color:#fff; }
+
+  /* ---- KPI grid ---- */
+  .kpi-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px;
+  }
+  .kpi-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:18px 18px 16px; box-shadow:var(--shadow-1);
+    transition:transform .15s ease, box-shadow .15s ease; cursor:pointer;
+  }
+  .kpi-card:hover{ transform:translateY(-2px); box-shadow:0 6px 20px rgba(23,27,38,.09); }
+  .kpi-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .kpi-icon{
+    width:30px;height:30px;border-radius:8px; display:flex;align-items:center;justify-content:center;
+  }
+  .kpi-icon svg{ width:15px;height:15px; }
+  .kpi-icon.i-teal{ background:var(--teal-soft); color:var(--teal); }
+  .kpi-icon.i-gold{ background:var(--gold-soft); color:var(--gold-ink); }
+  .kpi-icon.i-green{ background:var(--green-soft); color:var(--green); }
+  .kpi-icon.i-red{ background:var(--red-soft); color:var(--red); }
+  .kpi-icon.i-navy{ background:#E7EAF3; color:var(--navy); }
+
+  .kpi-delta{
+    font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px;
+    display:flex; align-items:center; gap:3px;
+  }
+  .kpi-delta.up{ background:var(--green-soft); color:var(--green); }
+  .kpi-delta.down{ background:var(--red-soft); color:var(--red); }
+  .kpi-delta svg{ width:9px;height:9px; }
+
+  .kpi-label{ font-size:12px; color:var(--ink-soft); font-weight:600; margin-bottom:5px; }
+  .kpi-value{ font-family:var(--font-display); font-size:24px; font-weight:600; letter-spacing:-.01em; }
+  .kpi-value .ccy{ font-size:13px; color:var(--ink-faint); font-weight:500; margin-left:3px; }
+
+  /* ---- Panels ---- */
+  .grid-2-1{ display:grid; grid-template-columns:2fr 1fr; gap:14px; margin-bottom:14px; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-1); overflow:hidden;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px 12px;
+  }
+  .panel-title{ font-size:14.5px; font-weight:700; }
+  .panel-link{ font-size:12px; font-weight:600; color:var(--teal); display:flex; align-items:center; gap:3px; }
+  .panel-link svg{ width:12px;height:12px; }
+  .panel-body{ padding:0 18px 18px; }
+  .chip-toggle{ display:flex; gap:6px; }
+  .chip-toggle button{
+    border:1px solid var(--border); background:var(--surface-2); font-size:11px; font-weight:600;
+    padding:4px 9px; border-radius:999px; color:var(--ink-soft); font-family:inherit;
+  }
+  .chip-toggle button.active{ background:var(--navy); border-color:var(--navy); color:#fff; }
+
+  /* mini table */
+  .mini-table{ width:100%; border-collapse:collapse; }
+  .mini-table th{
+    text-align:left; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--ink-faint); font-weight:600; padding:8px 6px; border-bottom:1px solid var(--border);
+  }
+  .mini-table td{
+    padding:10px 6px; border-bottom:1px solid var(--border); font-size:13px; vertical-align:middle;
+  }
+  .mini-table tr:last-child td{ border-bottom:none; }
+  .mini-table td.num, .mini-table th.num{ text-align:right; font-family:var(--font-mono); }
+
+  .cell-entity{ display:flex; align-items:center; gap:9px; }
+  .mini-avatar{
+    width:26px;height:26px;border-radius:50%; background:var(--surface-2); border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center; font-size:10.5px; font-weight:700; color:var(--ink-soft);
+    flex-shrink:0;
+  }
+  .entity-name{ font-weight:600; font-size:13px; }
+  .entity-sub{ font-size:11.5px; color:var(--ink-faint); }
+
+  /* status badge - ticket stub motif */
+  .status{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:11px; font-weight:700; padding:3px 9px 3px 8px;
+    border-radius:999px; position:relative;
+  }
+  .status::before{ content:''; width:5px;height:5px;border-radius:50%; }
+  .status.paid{ background:var(--green-soft); color:var(--green); }
+  .status.paid::before{ background:var(--green); }
+  .status.partial{ background:var(--amber-soft); color:var(--amber); }
+  .status.partial::before{ background:var(--amber); }
+  .status.unpaid{ background:var(--red-soft); color:var(--red); }
+  .status.unpaid::before{ background:var(--red); }
+
+  /* top performers */
+  .rank-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .rank-row:last-child{ border-bottom:none; }
+  .rank-num{
+    width:20px; font-family:var(--font-mono); font-size:11.5px; color:var(--ink-faint); font-weight:600;
+  }
+  .rank-info{ flex:1; min-width:0; }
+  .rank-name{ font-size:13px; font-weight:600; margin-bottom:5px; }
+  .rank-bar-track{ height:5px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+  .rank-bar-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--gold),#a9891f); }
+  .rank-value{ font-family:var(--font-mono); font-size:12.5px; font-weight:600; white-space:nowrap; }
+
+  /* activity timeline - perforated connector signature */
+  .timeline{ position:relative; padding-left:26px; }
+  .timeline::before{
+    content:''; position:absolute; left:9px; top:4px; bottom:4px; width:0;
+    border-left:2px dashed var(--border);
+  }
+  .t-item{ position:relative; padding-bottom:18px; }
+  .t-item:last-child{ padding-bottom:0; }
+  .t-dot{
+    position:absolute; left:-26px; top:1px; width:20px;height:20px;border-radius:50%;
+    background:var(--surface-2); border:2px solid var(--surface); outline:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .t-dot svg{ width:10px;height:10px; }
+  .t-dot.green{ color:var(--green); }
+  .t-dot.teal{ color:var(--teal); }
+  .t-dot.amber{ color:var(--amber); }
+  .t-text{ font-size:13px; line-height:1.4; }
+  .t-text b{ font-weight:700; }
+  .t-time{ font-size:11px; color:var(--ink-faint); margin-top:2px; }
+
+  /* chart placeholders */
+  .chart-wrap{ padding:4px 0 0; }
+  .bar-legend{ display:flex; gap:16px; margin-top:10px; }
+  .legend-item{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-soft); }
+  .legend-dot{ width:8px;height:8px;border-radius:2px; }
+
+  footer.foot-note{
+    text-align:center; font-size:11.5px; color:var(--ink-faint); padding:24px 0 6px;
+  }
+
+  @media (max-width: 1180px){
+    .kpi-grid{ grid-template-columns:repeat(2,1fr); }
+    .grid-2-1{ grid-template-columns:1fr; }
+    .grid-2{ grid-template-columns:1fr; }
+  }
+  @media (max-width: 720px){
+    .sidebar{ position:fixed; z-index:50; transform:translateX(-100%); }
+    .sidebar.mobile-open{ transform:translateX(0); }
+    .kpi-grid{ grid-template-columns:1fr 1fr; }
+    .search{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#221a04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-8 20-3-9-9-3z"/></svg>
+      </div>
+      <div class="brand-name">Voyage&nbsp;ERP</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group-label">مساحة العمل</div>
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="nav-label">لوحة التحكم</span>
+      </a>
+      <a class="nav-item" href="02-companies-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/><path d="M17 21V11l4-2v12"/></svg>
+        <span class="nav-label">الموردون</span>
+      </a>
+      <a class="nav-item" href="03-customers-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="18" cy="8.5" r="2.7"/><path d="M15.5 14.3c2.9.4 4.9 2.5 5 5.7"/></svg>
+        <span class="nav-label">العملاء</span>
+      </a>
+
+      <div class="nav-group-label">المعاملات</div>
+      <a class="nav-item" href="05-purchase-invoices-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l3 3 3-3"/><path d="M12 11v7"/></svg>
+        <span class="nav-label">فواتير الشراء</span>
+      </a>
+      <a class="nav-item" href="04-sales-invoices-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l3-3 3 3"/><path d="M12 18v-7"/></svg>
+        <span class="nav-label">فواتير البيع</span>
+      </a>
+      <a class="nav-item alert" href="06-customer-payments-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        <span class="nav-label">دفعات العملاء</span>
+        <span class="nav-badge">5</span>
+      </a>
+
+      <div class="nav-group-label">التقارير</div>
+      <a class="nav-item" href="07-reports-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12.5" y="8" width="3" height="10"/><rect x="18" y="5" width="3" height="13"/></svg>
+        <span class="nav-label">التقارير</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="nav-label">الإعدادات</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="collapse-btn" id="collapseBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span class="collapse-label">إخفاء</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+
+    <header class="topbar">
+      <div class="crumb">Voyage ERP / <b>لوحة التحكم</b></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" placeholder="البحث عن العملاء والموردين والفواتير…">
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-gold" id="newBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          جديد
+        </button>
+        <button class="icon-btn" title="الإشعارات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="dot-badge"></span>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="تبديل الوضع الليلي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        </button>
+        <div class="avatar" title="منى زكي — مسؤول">منى</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">مساء الخير، منى</h1>
+          <p class="page-sub">إليك ملخص أنشطة الوكالة اليوم، 17 يوليو 2026.</p>
+        </div>
+        <div class="range-toggle" id="rangeToggle">
+          <button data-range="today">اليوم</button>
+          <button data-range="week">هذا الأسبوع</button>
+          <button class="active" data-range="month">هذا الشهر</button>
+          <button data-range="custom">مخصص</button>
+        </div>
+      </div>
+
+      <!-- ===== KPI CARDS ===== -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon i-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <span class="kpi-delta up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 4l7 12H5z"/></svg>12%</span>
+          </div>
+          <div class="kpi-label">مبيعات اليوم</div>
+          <div class="kpi-value">48,200<span class="ccy">ج.م</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon i-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 3v3M16 3v3"/></svg></div>
+            <span class="kpi-delta up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 4l7 12H5z"/></svg>8%</span>
+          </div>
+          <div class="kpi-label">المبيعات الشهرية</div>
+          <div class="kpi-value">1,284,600<span class="ccy">ج.م</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon i-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9a4 4 0 0 0 0 8h1"/><circle cx="17" cy="17" r="3"/><path d="M3 7l4-4M3 7l4 4"/></svg></div>
+            <span class="kpi-delta down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 20L5 8h14z"/></svg>3%</span>
+          </div>
+          <div class="kpi-label">إجمالي المشتريات</div>
+          <div class="kpi-value">912,400<span class="ccy">ج.م</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></div>
+            <span class="kpi-delta up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 4l7 12H5z"/></svg>19%</span>
+          </div>
+          <div class="kpi-label">صافي الربح</div>
+          <div class="kpi-value">372,200<span class="ccy">ج.م</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+          </div>
+          <div class="kpi-label">الأرصدة المستحقة من العملاء</div>
+          <div class="kpi-value">156,900<span class="ccy">ج.م</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/><path d="M17 21V11l4-2v12"/></svg></div>
+          </div>
+          <div class="kpi-label">الأرصدة المستحقة للموردين</div>
+          <div class="kpi-value">88,150<span class="ccy">ج.م</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+          </div>
+          <div class="kpi-label">النقد المجمع</div>
+          <div class="kpi-value">1,127,700<span class="ccy">ج.م</span></div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <div class="kpi-icon i-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+          </div>
+          <div class="kpi-label">الدفعات المعلقة</div>
+          <div class="kpi-value">5<span class="ccy">فواتير</span></div>
+        </div>
+      </section>
+
+      <!-- ===== CHARTS ===== -->
+      <section class="grid-2-1">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">المبيعات الشهرية</div>
+            <div class="chip-toggle">
+              <button class="active">المبيعات</button>
+              <button id="overlayBtn">+ المشتريات</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-wrap" id="salesChart"></div>
+            <div class="bar-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span>المبيعات</div>
+              <div class="legend-item" id="purchLegend" style="display:none"><span class="legend-dot" style="background:var(--navy-line)"></span>المشتريات</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">الربح الشهري</div>
+          </div>
+          <div class="panel-body">
+            <div id="profitChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== RECENT LISTS ===== -->
+      <section class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">المبيعات الأخيرة</div>
+            <a class="panel-link" href="#">عرض الكل <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+          </div>
+          <div class="panel-body">
+            <table class="mini-table">
+              <thead><tr><th>العميل</th><th>الفاتورة</th><th class="num">المبلغ</th><th>الحالة</th></tr></thead>
+              <tbody>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">أح</div><div><div class="entity-name">أحمد حسن</div><div class="entity-sub">جدة · حج العمرة</div></div></div></td><td>SI-1042</td><td class="num">6,500</td><td><span class="status paid">مدفوع</span></td></tr>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">سم</div><div><div class="entity-name">سارة مصطفى</div><div class="entity-sub">تذكرة اسطنبول</div></div></div></td><td>SI-1041</td><td class="num">9,200</td><td><span class="status partial">جزئي</span></td></tr>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">يف</div><div><div class="entity-name">يوسف فتحي</div><div class="entity-sub">تأشيرة شنغن</div></div></div></td><td>SI-1040</td><td class="num">3,100</td><td><span class="status unpaid">غير مدفوع</span></td></tr>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">رغ</div><div><div class="entity-name">رنا غابر</div><div class="entity-sub">منتجع الغردقة، 4 ليالي</div></div></div></td><td>SI-1039</td><td class="num">14,800</td><td><span class="status paid">مدفوع</span></td></tr>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">كس</div><div><div class="entity-name">كريم السيد</div><div class="entity-sub">تذكرة دبي + فندق</div></div></div></td><td>SI-1038</td><td class="num">21,300</td><td><span class="status partial">جزئي</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">المشتريات الأخيرة</div>
+            <a class="panel-link" href="#">عرض الكل <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+          </div>
+          <div class="panel-body">
+            <table class="mini-table">
+              <thead><tr><th>المورد</th><th>الفاتورة</th><th class="num">المبلغ</th><th>الحالة</th></tr></thead>
+              <tbody>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">مص</div><div><div class="entity-name">مصر للطيران</div><div class="entity-sub">خطوط جوية</div></div></div></td><td>PI-0231</td><td class="num">100,000</td><td><span class="status unpaid">غير مدفوع</span></td></tr>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">هل</div><div><div class="entity-name">هيلتون القاهرة</div><div class="entity-sub">فندق</div></div></div></td><td>PI-0230</td><td class="num">42,500</td><td><span class="status paid">مدفوع</span></td></tr>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">شن</div><div><div class="entity-name">خدمة تأشيرة شنغن</div><div class="entity-sub">موفر التأشيرة</div></div></div></td><td>PI-0229</td><td class="num">6,800</td><td><span class="status paid">مدفوع</span></td></tr>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">بح</div><div><div class="entity-name">منتجعات البحر الأحمر</div><div class="entity-sub">فندق</div></div></div></td><td>PI-0228</td><td class="num">58,200</td><td><span class="status partial">جزئي</span></td></tr>
+                <tr><td><div class="cell-entity"><div class="mini-avatar">نن</div><div><div class="entity-name">شركة رحلات النيل</div><div class="entity-sub">شركة سياحة</div></div></div></td><td>PI-0227</td><td class="num">31,000</td><td><span class="status paid">مدفوع</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TOP PERFORMERS ===== -->
+      <section class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">أفضل العملاء</div></div>
+          <div class="panel-body" id="topCustomers"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">أفضل الموردين</div></div>
+          <div class="panel-body" id="topSuppliers"></div>
+        </div>
+      </section>
+
+      <!-- ===== ACTIVITY ===== -->
+      <section class="panel">
+        <div class="panel-head"><div class="panel-title">النشاط الأخير</div></div>
+        <div class="panel-body">
+          <div class="timeline">
+            <div class="t-item">
+              <div class="t-dot green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+              <div class="t-text">تم استقبال دفعة قدرها <b>3,000 ج.م</b> من <b>سارة مصطفى</b></div>
+              <div class="t-time">منذ ساعتين</div>
+            </div>
+            <div class="t-item">
+              <div class="t-dot teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+              <div class="t-text">تم إنشاء فاتورة شراء <b>PI-0231</b> لـ <b>مصر للطيران</b> — 100,000 ج.م</div>
+              <div class="t-time">منذ 4 ساعات</div>
+            </div>
+            <div class="t-item">
+              <div class="t-dot amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+              <div class="t-text">الفاتورة <b>SI-1038</b> لـ <b>كريم السيد</b> متأخرة الآن بمدة 3 أيام</div>
+              <div class="t-time">أمس، الساعة 6:40 مساءً</div>
+            </div>
+            <div class="t-item">
+              <div class="t-dot green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+              <div class="t-text">تم تحديد فاتورة البيع <b>SI-1042</b> لـ <b>أحمد حسن</b> كمدفوعة</div>
+              <div class="t-time">أمس، الساعة 2:15 مساءً</div>
+            </div>
+            <div class="t-item">
+              <div class="t-dot teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6"/></svg></div>
+              <div class="t-text">تم إضافة عميل جديد <b>رنا غابر</b></div>
+              <div class="t-time">منذ يومين</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot-note">Voyage ERP · نموذج مواصفات التصميم · جميع الأرقام توضيحية</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ============ Sidebar collapse ============ */
+const sidebar = document.getElementById('sidebar');
+document.getElementById('collapseBtn').addEventListener('click', () => {
+  sidebar.classList.toggle('collapsed');
+});
+
+/* ============ Theme toggle ============ */
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', () => {
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+});
+
+/* ============ Date range toggle ============ */
+document.getElementById('rangeToggle').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  document.querySelectorAll('#rangeToggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+});
+
+/* ============ New quick-create (demo toast) ============ */
+document.getElementById('newBtn').addEventListener('click', () => showToast('سيتم فتح قائمة الإنشاء السريع هنا — فاتورة بيع، فاتورة شراء، دفعة…'));
+
+function showToast(msg){
+  let t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = `position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;
+    padding:12px 18px;border-radius:10px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);
+    z-index:999;max-width:320px;direction:rtl;text-align:right;`;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .3s ease'; t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3200);
+}
+
+/* ============ Monthly Sales chart (SVG area) ============ */
+const months = ['أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو'];
+const salesData   = [820,910,860,1020,1180,1240,1005,1310,1150,1275,1190,1284];
+const purchaseData= [610,690,640,760,880,900,760,980,860,930,880,912];
+
+function buildAreaChart(el, dataSets, width=560, height=190){
+  const pad = {t:14,r:10,b:24,l:10};
+  const w = width - pad.l - pad.r;
+  const h = height - pad.t - pad.b;
+  const max = Math.max(...dataSets.flatMap(d=>d.values)) * 1.15;
+  const stepX = w / (months.length - 1);
+
+  function pathFor(values, close){
+    let d = '';
+    values.forEach((v,i)=>{
+      const x = pad.l + i*stepX;
+      const y = pad.t + h - (v/max)*h;
+      d += (i===0? `M${x},${y}` : ` L${x},${y}`);
+    });
+    if(close){
+      const lastX = pad.l + (values.length-1)*stepX;
+      d += ` L${lastX},${pad.t+h} L${pad.l},${pad.t+h} Z`;
+    }
+    return d;
+  }
+
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="none" style="overflow:visible">`;
+  // gridlines
+  for(let i=0;i<=3;i++){
+    const y = pad.t + (h/3)*i;
+    svg += `<line x1="${pad.l}" y1="${y}" x2="${width-pad.r}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+  }
+  dataSets.forEach(ds=>{
+    if(ds.area){
+      svg += `<path d="${pathFor(ds.values,true)}" fill="${ds.color}" opacity="${ds.opacity||0.14}"/>`;
+    }
+    svg += `<path d="${pathFor(ds.values,false)}" fill="none" stroke="${ds.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    ds.values.forEach((v,i)=>{
+      const x = pad.l + i*stepX;
+      const y = pad.t + h - (v/max)*h;
+      svg += `<circle cx="${x}" cy="${y}" r="3" fill="var(--surface)" stroke="${ds.color}" stroke-width="2"/>`;
+    });
+  });
+  // x labels (every other month to reduce clutter)
+  months.forEach((m,i)=>{
+    if(i%2!==0) return;
+    const x = pad.l + i*stepX;
+    svg += `<text x="${x}" y="${height-6}" font-size="9.5" fill="var(--ink-faint)" text-anchor="middle" font-family="Inter">${m}</text>`;
+  });
+  svg += `</svg>`;
+  el.innerHTML = svg;
+}
+
+buildAreaChart(document.getElementById('salesChart'), [
+  {values: salesData, color: 'var(--gold)', area:true, opacity:0.16}
+]);
+
+document.getElementById('overlayBtn').addEventListener('click', function(){
+  const active = this.classList.toggle('active');
+  document.getElementById('purchLegend').style.display = active ? 'flex' : 'none';
+  const sets = [{values: salesData, color: 'var(--gold)', area:true, opacity:0.16}];
+  if(active) sets.push({values: purchaseData, color: 'var(--navy-line)', area:false});
+  buildAreaChart(document.getElementById('salesChart'), sets);
+});
+
+/* ============ Monthly Profit chart (SVG bars) ============ */
+function buildBarChart(el, values, labels, width=280, height=190){
+  const pad = {t:14,r:8,b:24,l:8};
+  const w = width - pad.l - pad.r;
+  const h = height - pad.t - pad.b;
+  const max = Math.max(...values) * 1.2;
+  const gap = 14;
+  const barW = (w - gap*(values.length-1)) / values.length;
+
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="none">`;
+  for(let i=0;i<=3;i++){
+    const y = pad.t + (h/3)*i;
+    svg += `<line x1="${pad.l}" y1="${y}" x2="${width-pad.r}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+  }
+  values.forEach((v,i)=>{
+    const barH = (v/max)*h;
+    const x = pad.l + i*(barW+gap);
+    const y = pad.t + h - barH;
+    const healthy = v >= (values.reduce((a,b)=>a+b,0)/values.length) * 0.85;
+    const color = healthy ? 'var(--green)' : 'var(--amber)';
+    svg += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="4" fill="${color}" opacity="0.85"/>`;
+    svg += `<text x="${x+barW/2}" y="${height-6}" font-size="9.5" fill="var(--ink-faint)" text-anchor="middle" font-family="Inter">${labels[i]}</text>`;
+  });
+  svg += `</svg>`;
+  el.innerHTML = svg;
+}
+buildBarChart(document.getElementById('profitChart'), [265,298,241,312,336,372], ['فبراير','مارس','أبريل','مايو','يونيو','يوليو']);
+
+/* ============ Top performers ============ */
+function buildRankList(el, items){
+  const max = Math.max(...items.map(i=>i.value));
+  el.innerHTML = items.map((it,i)=>`
+    <div class="rank-row">
+      <div class="rank-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="rank-info">
+        <div class="rank-name">${it.name}</div>
+        <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${(it.value/max*100).toFixed(0)}%"></div></div>
+      </div>
+      <div class="rank-value">${it.value.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+buildRankList(document.getElementById('topCustomers'), [
+  {name:'كريم السيد', value:88400},
+  {name:'رنا غابر', value:71200},
+  {name:'أحمد حسن', value:64900},
+  {name:'سارة مصطفى', value:52300},
+  {name:'يوسف فتحي', value:41500},
+]);
+buildRankList(document.getElementById('topSuppliers'), [
+  {name:'مصر للطيران', value:312000},
+  {name:'هيلتون القاهرة', value:198500},
+  {name:'منتجعات البحر الأحمر', value:154200},
+  {name:'شركة رحلات النيل', value:97800},
+  {name:'خدمة تأشيرة شنغن', value:41200},
+]);
+</script>
+</body>
+</html>

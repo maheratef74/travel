@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الشركات · Voyage ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F6F9;
+    --surface:#FFFFFF;
+    --surface-2:#FAFBFC;
+    --border:#E5E8EE;
+    --ink:#171B26;
+    --ink-soft:#5B6270;
+    --ink-faint:#9BA1AF;
+
+    --navy:#1E2A44;
+    --navy-soft:#2A3A5C;
+    --navy-line:#334467;
+
+    --gold:#C9A227;
+    --gold-soft:#F4E9C8;
+    --gold-ink:#7A5F0D;
+
+    --green:#1E7A50;
+    --green-soft:#E3F3EA;
+    --amber:#B7791F;
+    --amber-soft:#FBF0DC;
+    --red:#C23B33;
+    --red-soft:#FBE7E5;
+    --teal:#2C7A7B;
+    --teal-soft:#E1F1F1;
+
+    --radius-lg:16px;
+    --radius-md:10px;
+    --radius-sm:6px;
+    --shadow-1: 0 1px 2px rgba(23,27,38,.04), 0 4px 14px rgba(23,27,38,.05);
+
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+
+    --sidebar-w: 248px;
+    --sidebar-w-collapsed: 76px;
+  }
+
+  [data-theme="dark"]{
+    --bg:#12141B;
+    --surface:#1A1D27;
+    --surface-2:#171923;
+    --border:#2B2F3B;
+    --ink:#EDEFF4;
+    --ink-soft:#A6ACBB;
+    --ink-faint:#6C7283;
+    --navy:#0F1626;
+    --navy-soft:#1A2338;
+    --navy-line:#2A3550;
+    --gold-soft:#3A3220;
+    --green-soft:#153428;
+    --amber-soft:#332612;
+    --red-soft:#3A1E1D;
+    --teal-soft:#122E2E;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    font-size:14px;
+    direction:rtl;
+    text-align:right;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+
+  .eyebrow{
+    font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-faint); font-weight:600;
+  }
+
+  /* ================= SHELL ================= */
+  .shell{ display:flex; min-height:100vh; }
+
+  .sidebar{
+    width:var(--sidebar-w); flex-shrink:0; background:var(--navy); color:#DDE3F0;
+    display:flex; flex-direction:column; transition:width .22s ease;
+    position:sticky; top:0; height:100vh;
+  }
+  .sidebar.collapsed{ width:var(--sidebar-w-collapsed); }
+
+  .brand{ display:flex; align-items:center; gap:10px; padding:20px 18px; border-bottom:1px dashed var(--navy-line); }
+  .brand-mark{
+    width:32px;height:32px;border-radius:9px; background:linear-gradient(135deg,var(--gold),#8f7318);
+    display:flex;align-items:center;justify-content:center; flex-shrink:0;
+  }
+  .brand-mark svg{width:17px;height:17px;}
+  .brand-name{ font-family:var(--font-display); font-weight:600; font-size:17px; color:#fff; white-space:nowrap; overflow:hidden; }
+  .sidebar.collapsed .brand-name, .sidebar.collapsed .nav-label, .sidebar.collapsed .nav-badge{ display:none; }
+
+  .nav{ flex:1; padding:14px 12px; overflow-y:auto; }
+  .nav-group-label{ font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:#6E7CA0; padding:14px 10px 6px; white-space:nowrap; }
+  .sidebar.collapsed .nav-group-label{ display:none; }
+
+  .nav-item{
+    display:flex; align-items:center; gap:12px; padding:10px 10px; margin-bottom:2px;
+    border-radius:var(--radius-sm); color:#B9C2DA; font-size:13.5px; font-weight:500;
+    position:relative; border-left:3px solid transparent; transition:background .15s ease, color .15s ease;
+  }
+  .nav-item svg{ width:18px;height:18px; flex-shrink:0; opacity:.85; }
+  .nav-item:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .nav-item.active{ background:rgba(201,162,39,.14); color:#fff; border-left:3px solid var(--gold); }
+  .nav-item.active svg{ opacity:1; }
+  .nav-label{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nav-badge{ background:rgba(255,255,255,.12); color:#fff; font-size:10.5px; font-weight:600; padding:2px 7px; border-radius:999px; }
+  .nav-item.alert .nav-badge{ background:var(--red); }
+
+  .sidebar-foot{ padding:12px; border-top:1px dashed var(--navy-line); }
+  .collapse-btn{
+    width:100%; display:flex; align-items:center; gap:10px; background:transparent; border:none;
+    color:#8D97B5; padding:9px 10px; border-radius:var(--radius-sm); font-size:12.5px;
+  }
+  .collapse-btn:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .collapse-btn svg{ width:16px;height:16px; transition:transform .2s ease; }
+  .sidebar.collapsed .collapse-btn svg{ transform:rotate(180deg); }
+  .sidebar.collapsed .collapse-label{ display:none; }
+
+  .main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+
+  .topbar{
+    height:64px; flex-shrink:0; background:var(--surface); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:18px; padding:0 24px; position:sticky; top:0; z-index:10;
+  }
+  .crumb{ font-size:13px; color:var(--ink-soft); white-space:nowrap; }
+  .crumb b{ color:var(--ink); font-weight:600; }
+  .crumb a:hover{ text-decoration:underline; cursor:pointer; }
+
+  .search{
+    flex:1; max-width:380px; display:flex; align-items:center; gap:8px;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-md); padding:8px 12px;
+    color:var(--ink-faint);
+  }
+  .search svg{ width:15px;height:15px; flex-shrink:0; }
+  .search input{ border:none; outline:none; background:transparent; font-size:13px; color:var(--ink); width:100%; font-family:inherit; }
+  .search kbd{ font-size:10.5px; color:var(--ink-faint); border:1px solid var(--border); border-radius:4px; padding:1px 5px; font-family:var(--font-mono); }
+
+  .topbar-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600; font-family:inherit;
+    border-radius:var(--radius-sm); border:1px solid var(--border); padding:9px 14px; background:var(--surface); color:var(--ink);
+    transition:filter .12s ease, background .12s ease;
+  }
+  .btn:hover{ background:var(--surface-2); }
+  .btn svg{ width:14px;height:14px; }
+  .btn-primary{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .btn-primary:hover{ filter:brightness(1.12); }
+  .btn-gold{ background:var(--gold); border-color:var(--gold); color:#3A2E06; }
+  .btn-gold:hover{ filter:brightness(1.06); }
+  .btn-danger{ background:var(--red); border-color:var(--red); color:#fff; }
+  .btn-danger:hover{ filter:brightness(1.1); }
+  .btn-sm{ padding:7px 11px; font-size:12.5px; }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  .icon-btn{
+    width:36px;height:36px; display:flex; align-items:center; justify-content:center;
+    border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); position:relative;
+  }
+  .icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
+  .icon-btn svg{ width:16px;height:16px; }
+  .dot-badge{ position:absolute; top:6px; right:6px; width:7px;height:7px; border-radius:50%; background:var(--red); border:1.5px solid var(--surface); }
+
+  .avatar{
+    width:34px;height:34px;border-radius:50%; background:linear-gradient(135deg,var(--teal),#1c5152); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; font-family:var(--font-display);
+    flex-shrink:0; cursor:pointer;
+  }
+
+  .content{ padding:28px 28px 60px; max-width:1440px; width:100%; margin:0 auto; }
+
+  .page-head{ display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; gap:16px; flex-wrap:wrap; }
+  .page-title{ font-family:var(--font-display); font-size:27px; font-weight:600; margin:0 0 4px; letter-spacing:-.01em; }
+  .page-sub{ color:var(--ink-soft); font-size:13.5px; margin:0; }
+
+  /* ---- Summary strip ---- */
+  .stat-strip{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:16px 18px; box-shadow:var(--shadow-1); display:flex; align-items:center; gap:13px;
+  }
+  .stat-icon{ width:38px;height:38px;border-radius:10px; display:flex;align-items:center;justify-content:center; flex-shrink:0; }
+  .stat-icon svg{ width:18px;height:18px; }
+  .stat-icon.i-navy{ background:#E7EAF3; color:var(--navy); }
+  .stat-icon.i-red{ background:var(--red-soft); color:var(--red); }
+  .stat-icon.i-green{ background:var(--green-soft); color:var(--green); }
+  .stat-label{ font-size:11.5px; color:var(--ink-soft); font-weight:600; margin-bottom:3px; }
+  .stat-value{ font-family:var(--font-display); font-size:21px; font-weight:600; }
+  .stat-value .ccy{ font-size:12px; color:var(--ink-faint); font-weight:500; margin-right:2px; }
+
+  /* ---- Filter bar ---- */
+  .filter-bar{
+    display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;
+  }
+  .filter-search{
+    flex:1; min-width:220px; max-width:340px; display:flex; align-items:center; gap:8px;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); padding:9px 12px; color:var(--ink-faint);
+  }
+  .filter-search svg{ width:15px;height:15px; flex-shrink:0; }
+  .filter-search input{ border:none; outline:none; background:transparent; font-size:13px; color:var(--ink); width:100%; }
+  select.chip-select{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+    padding:8px 10px; font-size:12.5px; color:var(--ink-soft); font-weight:600;
+  }
+  .filter-spacer{ flex:1; }
+
+  /* ---- Panel / table wrap ---- */
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1); overflow:hidden; }
+  .table-scroll{ overflow-x:auto; }
+  .data-table{ width:100%; border-collapse:collapse; min-width:760px; }
+  .data-table thead th{
+    text-align:right; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint);
+    font-weight:600; padding:12px 14px; border-bottom:1px solid var(--border); background:var(--surface-2);
+    position:sticky; top:0; white-space:nowrap;
+  }
+  .data-table thead th.num{ text-align:left; }
+  .data-table tbody td{ padding:12px 14px; border-bottom:1px solid var(--border); font-size:13.3px; vertical-align:middle; }
+  .data-table tbody tr:last-child td{ border-bottom:none; }
+  .data-table tbody tr{ transition:background .1s ease; cursor:pointer; }
+  .data-table tbody tr:hover{ background:var(--surface-2); }
+  .data-table td.num{ text-align:left; font-family:var(--font-mono); }
+  .data-table td.num.neg{ color:var(--red); }
+
+  .cell-entity{ display:flex; align-items:center; gap:10px; }
+  .row-avatar{
+    width:32px;height:32px;border-radius:50%; background:var(--surface-2); border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center; font-size:11.5px; font-weight:700; color:var(--ink-soft); flex-shrink:0;
+  }
+  .entity-name{ font-weight:600; font-size:13.3px; }
+  .entity-sub{ font-size:11.5px; color:var(--ink-faint); margin-top:1px; }
+
+  .badge{ display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700; padding:3px 9px 3px 8px; border-radius:999px; }
+  .badge::before{ content:''; width:5px;height:5px;border-radius:50%; }
+  .badge.owed{ background:var(--red-soft); color:var(--red); }
+  .badge.owed::before{ background:var(--red); }
+  .badge.settled{ background:var(--surface-2); color:var(--ink-faint); border:1px solid var(--border); }
+  .badge.settled::before{ background:var(--ink-faint); }
+  .badge.credit{ background:var(--green-soft); color:var(--green); }
+  .badge.credit::before{ background:var(--green); }
+
+  .row-actions{ position:relative; }
+  .row-actions button{ opacity:.55; }
+  .data-table tbody tr:hover .row-actions button{ opacity:1; }
+  .menu{
+    position:absolute; left:0; top:34px; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius-sm); box-shadow:0 8px 24px rgba(23,27,38,.15); min-width:150px; z-index:30; overflow:hidden; display:none;
+  }
+  .menu.open{ display:block; }
+  .menu button{
+    display:flex; width:100%; text-align:right; padding:9px 12px; font-size:12.8px; background:none; border:none; color:var(--ink);
+  }
+  .menu button:hover{ background:var(--surface-2); }
+  .menu button.danger{ color:var(--red); }
+
+  .type-tag{ font-size:11px; color:var(--teal); font-weight:600; background:var(--teal-soft); padding:2px 8px; border-radius:6px; display:inline-block; margin-top:2px; }
+
+  .empty-state{ padding:60px 20px; text-align:center; }
+  .empty-state svg{ width:56px;height:56px; color:var(--ink-faint); margin-bottom:14px; }
+  .empty-title{ font-size:15px; font-weight:700; margin-bottom:4px; }
+  .empty-sub{ font-size:13px; color:var(--ink-soft); margin-bottom:16px; }
+
+  .foot-note{ text-align:center; font-size:11.5px; color:var(--ink-faint); padding:24px 0 6px; }
+
+  /* ---- Drawer (slide-over) ---- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(15,17,24,.42); z-index:90; opacity:0; pointer-events:none; transition:opacity .18s ease;
+  }
+  .overlay.open{ opacity:1; pointer-events:all; }
+  .drawer{
+    position:fixed; top:0; left:0; height:100vh; width:420px; max-width:92vw; background:var(--surface);
+    z-index:91; box-shadow:-8px 0 32px rgba(0,0,0,.18); transform:translateX(-100%); transition:transform .22s ease;
+    display:flex; flex-direction:column;
+  }
+  .drawer.open{ transform:translateX(0); }
+  .drawer-head{ padding:20px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .drawer-title{ font-family:var(--font-display); font-size:19px; font-weight:600; }
+  .drawer-close{ width:32px;height:32px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); display:flex;align-items:center;justify-content:center; color:var(--ink-soft); }
+  .drawer-close svg{ width:15px;height:15px; }
+  .drawer-body{ flex:1; overflow-y:auto; padding:20px 22px; }
+  .drawer-foot{ padding:16px 22px; border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end; }
+
+  .form-group{ margin-bottom:16px; }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  label.field-label{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+  .req{ color:var(--red); }
+  input.field, select.field, textarea.field{
+    width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-sm);
+    background:var(--surface-2); color:var(--ink); font-size:13.3px; outline:none; transition:border-color .12s ease;
+  }
+  input.field:focus, select.field:focus, textarea.field:focus{ border-color:var(--navy); background:var(--surface); }
+  textarea.field{ resize:vertical; min-height:70px; font-family:inherit; }
+  .money-input{ position:relative; }
+  .money-input input{ padding-left:52px; font-family:var(--font-mono); }
+  .money-input span{
+    position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:11.5px; color:var(--ink-faint); font-weight:600;
+  }
+  .field-hint{ font-size:11.5px; color:var(--ink-faint); margin-top:5px; }
+  .segmented{ display:flex; border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden; }
+  .segmented button{
+    flex:1; padding:9px 8px; border:none; background:var(--surface-2); font-size:12.8px; font-weight:600; color:var(--ink-soft); font-family:inherit;
+    border-left:1px solid var(--border);
+  }
+  .segmented button:last-child{ border-left:none; }
+  .segmented button.active.debit{ background:var(--red-soft); color:var(--red); }
+  .segmented button.active.credit{ background:var(--green-soft); color:var(--green); }
+
+  /* ---- Entity details header ---- */
+  .entity-header{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1);
+    padding:22px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; flex-wrap:wrap;
+  }
+  .entity-header-left{ display:flex; gap:14px; align-items:flex-start; }
+  .entity-avatar-lg{
+    width:56px;height:56px;border-radius:14px; background:linear-gradient(135deg,var(--teal),#1c5152); color:#fff;
+    display:flex;align-items:center;justify-content:center; font-size:19px; font-weight:700; font-family:var(--font-display); flex-shrink:0;
+  }
+  .entity-title{ font-family:var(--font-display); font-size:21px; font-weight:600; margin-bottom:3px; }
+  .entity-meta{ font-size:12.8px; color:var(--ink-soft); line-height:1.7; }
+  .entity-meta span{ margin-left:12px; }
+  .entity-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  .summary-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:16px; }
+  .summary-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px; box-shadow:var(--shadow-1);
+    border-right:3px solid transparent;
+  }
+  .summary-card.highlight{ border-right:3px solid var(--red); }
+  .summary-card.highlight.settled{ border-right:3px solid var(--green); }
+  .summary-card .kpi-label{ font-size:12px; color:var(--ink-soft); font-weight:600; margin-bottom:6px; }
+  .summary-card .kpi-value{ font-family:var(--font-display); font-size:23px; font-weight:600; }
+  .summary-card .kpi-value.red{ color:var(--red); }
+  .summary-card .kpi-value.green{ color:var(--green); }
+  .summary-card .ccy{ font-size:12px; color:var(--ink-faint); font-weight:500; margin-right:3px; }
+
+  /* ---- Tabs ---- */
+  .tabs{ display:flex; gap:2px; border-bottom:1px solid var(--border); margin-bottom:0; padding:0 4px; }
+  .tab-btn{
+    padding:12px 16px; font-size:13px; font-weight:600; color:var(--ink-soft); background:none; border:none;
+    border-bottom:2px solid transparent; margin-bottom:-1px; font-family:inherit;
+  }
+  .tab-btn.active{ color:var(--navy); border-bottom-color:var(--gold); }
+  [data-theme="dark"] .tab-btn.active{ color:#fff; }
+  .tab-panel{ display:none; padding:18px; }
+  .tab-panel.active{ display:block; }
+
+  /* ---- Ledger (account statement) ---- */
+  .ledger-table{ width:100%; border-collapse:collapse; font-family:var(--font-mono); }
+  .ledger-table th{
+    text-align:right; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint);
+    font-weight:600; padding:10px 12px; border-bottom:2px solid var(--border); font-family:var(--font-body);
+  }
+  .ledger-table th.num{ text-align:left; }
+  .ledger-table td{ padding:10px 12px; border-bottom:1px solid var(--border); font-size:12.8px; }
+  .ledger-table td.num{ text-align:left; }
+  .ledger-table td.desc{ font-family:var(--font-body); }
+  .ledger-table td.debit{ color:var(--red); }
+  .ledger-table td.credit{ color:var(--green); }
+  .ledger-table td.balance{ font-weight:700; }
+  .ledger-toolbar{ display:flex; justify-content:flex-end; margin-bottom:12px; }
+
+  .list-view, .detail-view{ display:none; }
+  .list-view.active, .detail-view.active{ display:block; }
+
+  .toast{
+    position:fixed; bottom:22px; left:22px; background:var(--navy); color:#fff; padding:12px 18px; border-radius:10px;
+    font-size:13px; box-shadow:0 8px 24px rgba(0,0,0,.25); z-index:999; max-width:320px; direction:rtl; text-align:right;
+    display:flex; align-items:center; gap:8px;
+  }
+  .toast svg{ width:15px;height:15px; flex-shrink:0; }
+  .toast.success svg{ color:#7CD9A8; }
+  .toast.error{ background:var(--red); }
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(15,17,24,.5); z-index:95; display:none; align-items:center; justify-content:center;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{ background:var(--surface); border-radius:var(--radius-lg); padding:24px; width:400px; max-width:90vw; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  .modal-title{ font-family:var(--font-display); font-size:18px; font-weight:600; margin-bottom:8px; }
+  .modal-body{ font-size:13.3px; color:var(--ink-soft); line-height:1.6; margin-bottom:20px; }
+  .modal-foot{ display:flex; gap:10px; justify-content:flex-end; }
+
+  @media (max-width: 1180px){
+    .stat-strip{ grid-template-columns:1fr; }
+    .summary-cards{ grid-template-columns:1fr; }
+  }
+  @media (max-width: 720px){
+    .sidebar{ position:fixed; z-index:50; transform:translateX(-100%); }
+    .sidebar.mobile-open{ transform:translateX(0); }
+    .search{ display:none; }
+    .form-row{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#221a04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-8 20-3-9-9-3z"/></svg>
+      </div>
+      <div class="brand-name">Voyage&nbsp;ERP</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group-label">مساحة العمل</div>
+      <a class="nav-item" href="01-dashboard-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="nav-label">لوحة التحكم</span>
+      </a>
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/><path d="M17 21V11l4-2v12"/></svg>
+        <span class="nav-label">الشركات</span>
+      </a>
+      <a class="nav-item" href="03-customers-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="18" cy="8.5" r="2.7"/><path d="M15.5 14.3c2.9.4 4.9 2.5 5 5.7"/></svg>
+        <span class="nav-label">العملاء</span>
+      </a>
+
+      <div class="nav-group-label">المعاملات</div>
+      <a class="nav-item" href="05-purchase-invoices-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l3 3 3-3"/><path d="M12 11v7"/></svg>
+        <span class="nav-label">فواتير الشراء</span>
+      </a>
+      <a class="nav-item" href="04-sales-invoices-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l3-3 3 3"/><path d="M12 18v-7"/></svg>
+        <span class="nav-label">فواتير البيع</span>
+      </a>
+      <a class="nav-item alert" href="06-customer-payments-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        <span class="nav-label">دفعات العملاء</span>
+        <span class="nav-badge">5</span>
+      </a>
+
+      <div class="nav-group-label">التقارير</div>
+      <a class="nav-item" href="07-reports-ar.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12.5" y="8" width="3" height="10"/><rect x="18" y="5" width="3" height="13"/></svg>
+        <span class="nav-label">التقارير</span>
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="nav-label">الإعدادات</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="collapse-btn" id="collapseBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span class="collapse-label">إخفاء</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+
+    <header class="topbar">
+      <div class="crumb" id="crumb">Voyage ERP / <b>الشركات</b></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" placeholder="البحث عن الشركات…">
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-gold" id="newCompanyBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          شركة جديدة
+        </button>
+        <button class="icon-btn" title="الإشعارات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="dot-badge"></span>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="تبديل الوضع الليلي">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        </button>
+        <div class="avatar" title="منى زكي — مسؤول">منى</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- =========================================================
+           LIST VIEW
+      ========================================================== -->
+      <div class="list-view active" id="listView">
+
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">الشركات</h1>
+            <p class="page-sub">سجل كل الشركات التي تتعامل معها الوكالة، مع الرصيد الحالي لكل شركة.</p>
+          </div>
+        </div>
+
+        <!-- Summary strip -->
+        <section class="stat-strip">
+          <div class="stat-card">
+            <div class="stat-icon i-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/><path d="M17 21V11l4-2v12"/></svg></div>
+            <div>
+              <div class="stat-label">إجمالي عدد الشركات</div>
+              <div class="stat-value" id="statTotalCompanies">0</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+            <div>
+              <div class="stat-label">إجمالي الأرصدة المستحقة</div>
+              <div class="stat-value" id="statTotalOwed">0<span class="ccy">ج.م</span></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+            <div>
+              <div class="stat-label">إجمالي المدفوع هذا الشهر</div>
+              <div class="stat-value" id="statTotalPaid">0<span class="ccy">ج.م</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filter bar -->
+        <div class="filter-bar">
+          <div class="filter-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="text" id="searchInput" placeholder="ابحث بالاسم أو الهاتف…">
+          </div>
+          <select class="chip-select" id="typeFilter">
+            <option value="">كل الأنواع</option>
+            <option value="خطوط جوية">خطوط جوية</option>
+            <option value="فندق">فندق</option>
+            <option value="موفر تأشيرة">موفر تأشيرة</option>
+            <option value="شركة سياحة">شركة سياحة</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+          <select class="chip-select" id="balanceFilter">
+            <option value="">كل الأرصدة</option>
+            <option value="owed">عليها مستحقات</option>
+            <option value="settled">مسددة بالكامل</option>
+          </select>
+          <div class="filter-spacer"></div>
+        </div>
+
+        <!-- Table -->
+        <div class="panel">
+          <div class="table-scroll">
+            <table class="data-table" id="companiesTable">
+              <thead>
+                <tr>
+                  <th>اسم الشركة</th>
+                  <th>الهاتف</th>
+                  <th class="num">إجمالي المعاملات</th>
+                  <th class="num">المدفوع</th>
+                  <th class="num">الرصيد المتبقي</th>
+                  <th>آخر معاملة</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="companiesTbody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyState" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l7-4 7 4v13"/><path d="M13 21V13H7v8"/><path d="M17 21V11l4-2v12"/></svg>
+            <div class="empty-title">لا توجد نتائج مطابقة</div>
+            <div class="empty-sub">جرّب تغيير كلمات البحث أو الفلاتر المستخدمة.</div>
+          </div>
+        </div>
+
+        <footer class="foot-note">Voyage ERP · وحدة الشركات · جميع الأرقام توضيحية</footer>
+      </div>
+
+      <!-- =========================================================
+           DETAIL VIEW
+      ========================================================== -->
+      <div class="detail-view" id="detailView">
+
+        <button class="btn btn-sm" id="backBtn" style="margin-bottom:16px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          رجوع إلى الشركات
+        </button>
+
+        <div class="entity-header">
+          <div class="entity-header-left">
+            <div class="entity-avatar-lg" id="detailAvatar">؟</div>
+            <div>
+              <div class="entity-title" id="detailName">—</div>
+              <div class="type-tag" id="detailType">—</div>
+              <div class="entity-meta" style="margin-top:8px;">
+                <span id="detailPhone">—</span>
+                <span id="detailEmail">—</span>
+                <span id="detailAddress">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="entity-actions">
+            <button class="btn btn-sm" id="editCompanyBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+              تعديل
+            </button>
+            <button class="btn btn-primary btn-sm" id="addTxBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              إضافة معاملة
+            </button>
+            <button class="icon-btn" id="deleteCompanyBtn" title="حذف الشركة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="summary-cards">
+          <div class="summary-card">
+            <div class="kpi-label">إجمالي المعاملات (مدين)</div>
+            <div class="kpi-value" id="cardTotalDebit">0<span class="ccy">ج.م</span></div>
+          </div>
+          <div class="summary-card">
+            <div class="kpi-label">إجمالي المدفوع (دائن)</div>
+            <div class="kpi-value green" id="cardTotalCredit">0<span class="ccy">ج.م</span></div>
+          </div>
+          <div class="summary-card highlight" id="cardBalanceWrap">
+            <div class="kpi-label">الرصيد المتبقي</div>
+            <div class="kpi-value red" id="cardBalance">0<span class="ccy">ج.م</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="transactions">سجل المعاملات</button>
+            <button class="tab-btn" data-tab="statement">كشف الحساب</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="transactions">
+            <div class="table-scroll">
+              <table class="data-table" id="txTable" style="min-width:600px;">
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>الوصف</th>
+                    <th>النوع</th>
+                    <th class="num">المبلغ</th>
+                  </tr>
+                </thead>
+                <tbody id="txTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="statement">
+            <div class="ledger-toolbar">
+              <button class="btn btn-sm" id="exportStatementBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+                تصدير كشف الحساب (PDF)
+              </button>
+            </div>
+            <div class="table-scroll">
+              <table class="ledger-table" id="ledgerTable">
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th style="font-family:inherit">الوصف</th>
+                    <th class="num">مدين</th>
+                    <th class="num">دائن</th>
+                    <th class="num">الرصيد</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <footer class="foot-note">Voyage ERP · كشف حساب توضيحي · جميع الأرقام توضيحية</footer>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ New / Edit Company Drawer ============ -->
+<div class="overlay" id="companyOverlay"></div>
+<div class="drawer" id="companyDrawer">
+  <div class="drawer-head">
+    <div class="drawer-title" id="companyDrawerTitle">شركة جديدة</div>
+    <button class="drawer-close" id="closeCompanyDrawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-group">
+      <label class="field-label">اسم الشركة <span class="req">*</span></label>
+      <input class="field" id="fCompanyName" placeholder="مثال: مصر للطيران">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="field-label">النوع</label>
+        <select class="field" id="fCompanyType">
+          <option>خطوط جوية</option>
+          <option>فندق</option>
+          <option>موفر تأشيرة</option>
+          <option>شركة سياحة</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="field-label">الهاتف</label>
+        <input class="field" id="fCompanyPhone" placeholder="01000000000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="field-label">البريد الإلكتروني</label>
+      <input class="field" id="fCompanyEmail" placeholder="name@company.com">
+    </div>
+    <div class="form-group">
+      <label class="field-label">العنوان</label>
+      <input class="field" id="fCompanyAddress" placeholder="المدينة، الشارع…">
+    </div>
+    <div class="form-group">
+      <label class="field-label">الرصيد الافتتاحي (المبلغ المستحق عند الإضافة)</label>
+      <div class="money-input">
+        <input class="field" id="fCompanyOpening" type="number" min="0" step="0.01" placeholder="0.00">
+        <span>ج.م</span>
+      </div>
+      <div class="field-hint">اتركه صفرًا إذا لم يكن هناك رصيد سابق مع هذه الشركة.</div>
+    </div>
+    <div class="form-group">
+      <label class="field-label">ملاحظات</label>
+      <textarea class="field" id="fCompanyNotes" placeholder="أي تفاصيل إضافية…"></textarea>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-sm" id="cancelCompanyBtn">إلغاء</button>
+    <button class="btn btn-primary btn-sm" id="saveCompanyBtn" disabled>حفظ الشركة</button>
+  </div>
+</div>
+
+<!-- ============ Add Transaction Drawer ============ -->
+<div class="overlay" id="txOverlay"></div>
+<div class="drawer" id="txDrawer">
+  <div class="drawer-head">
+    <div class="drawer-title">إضافة معاملة</div>
+    <button class="drawer-close" id="closeTxDrawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="form-group">
+      <label class="field-label">نوع المعاملة</label>
+      <div class="segmented" id="txTypeToggle">
+        <button type="button" class="active debit" data-type="debit">مديونية (مدين)</button>
+        <button type="button" class="credit" data-type="credit">دفعة (دائن)</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="field-label">المبلغ <span class="req">*</span></label>
+      <div class="money-input">
+        <input class="field" id="fTxAmount" type="number" min="0" step="0.01" placeholder="0.00">
+        <span>ج.م</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="field-label">التاريخ</label>
+        <input class="field" id="fTxDate" type="date">
+      </div>
+      <div class="form-group">
+        <label class="field-label">طريقة الدفع</label>
+        <select class="field" id="fTxMethod">
+          <option>نقدًا</option>
+          <option>تحويل بنكي</option>
+          <option>بطاقة</option>
+          <option>غير محدد</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="field-label">الوصف</label>
+      <input class="field" id="fTxDesc" placeholder="مثال: فاتورة شراء PI-0231">
+    </div>
+    <div class="form-group">
+      <label class="field-label">ملاحظات</label>
+      <textarea class="field" id="fTxNotes" placeholder="اختياري…"></textarea>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-sm" id="cancelTxBtn">إلغاء</button>
+    <button class="btn btn-primary btn-sm" id="saveTxBtn" disabled>حفظ المعاملة</button>
+  </div>
+</div>
+
+<!-- ============ Delete Confirmation Modal ============ -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <div class="modal-title">حذف الشركة؟</div>
+    <div class="modal-body" id="deleteModalBody">هذا الإجراء نهائي ولا يمكن التراجع عنه. سيتم حذف جميع المعاملات المرتبطة بهذه الشركة.</div>
+    <div class="modal-foot">
+      <button class="btn btn-sm" id="cancelDeleteBtn">إلغاء</button>
+      <button class="btn btn-danger btn-sm" id="confirmDeleteBtn">حذف نهائيًا</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DATA MODEL
+   Each company: {id, name, type, phone, email, address, notes, transactions:[{date, desc, type:'debit'|'credit', amount, method}]}
+   Balance = sum(debit) - sum(credit)
+========================================================== */
+let companies = [
+  {
+    id: 1, name:'مصر للطيران', type:'خطوط جوية', phone:'19970', email:'corporate@egyptair.com', address:'القاهرة، مطار القاهرة الدولي', notes:'',
+    transactions:[
+      {date:'2026-05-02', desc:'رصيد افتتاحي', type:'debit', amount:280000, method:'غير محدد'},
+      {date:'2026-05-18', desc:'فاتورة شراء PI-0198', type:'debit', amount:64000, method:'غير محدد'},
+      {date:'2026-06-04', desc:'دفعة جزئية', type:'credit', amount:120000, method:'تحويل بنكي'},
+      {date:'2026-07-10', desc:'فاتورة شراء PI-0231', type:'debit', amount:100000, method:'غير محدد'},
+      {date:'2026-07-14', desc:'دفعة', type:'credit', amount:212000, method:'تحويل بنكي'},
+    ]
+  },
+  {
+    id: 2, name:'هيلتون القاهرة', type:'فندق', phone:'0223651234', email:'sales@hiltoncairo.com', address:'القاهرة، وسط البلد', notes:'',
+    transactions:[
+      {date:'2026-06-01', desc:'رصيد افتتاحي', type:'debit', amount:42500, method:'غير محدد'},
+      {date:'2026-06-20', desc:'دفعة', type:'credit', amount:42500, method:'نقدًا'},
+    ]
+  },
+  {
+    id: 3, name:'خدمة تأشيرة شنغن', type:'موفر تأشيرة', phone:'0225589900', email:'info@schengenvisa.eg', address:'القاهرة، المهندسين', notes:'',
+    transactions:[
+      {date:'2026-07-01', desc:'فاتورة شراء PI-0229', type:'debit', amount:6800, method:'غير محدد'},
+      {date:'2026-07-05', desc:'دفعة', type:'credit', amount:6800, method:'بطاقة'},
+    ]
+  },
+  {
+    id: 4, name:'منتجعات البحر الأحمر', type:'فندق', phone:'0653451122', email:'reservations@redseareserts.com', address:'الغردقة', notes:'',
+    transactions:[
+      {date:'2026-06-15', desc:'رصيد افتتاحي', type:'debit', amount:58200, method:'غير محدد'},
+      {date:'2026-07-02', desc:'دفعة جزئية', type:'credit', amount:20000, method:'تحويل بنكي'},
+    ]
+  },
+  {
+    id: 5, name:'شركة رحلات النيل', type:'شركة سياحة', phone:'0224567890', email:'contact@nilejourneys.com', address:'الأقصر', notes:'',
+    transactions:[
+      {date:'2026-06-28', desc:'فاتورة شراء PI-0227', type:'debit', amount:31000, method:'غير محدد'},
+      {date:'2026-07-08', desc:'دفعة', type:'credit', amount:31000, method:'نقدًا'},
+    ]
+  },
+];
+let nextId = 6;
+let activeCompanyId = null;
+let editingCompanyId = null;
+let activeTxTypeSel = 'debit';
+
+/* =========================================================
+   HELPERS
+========================================================== */
+function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+function initials(name){ return name.trim().split(' ').slice(0,2).map(w=>w[0]).join(''); }
+function totals(c){
+  let debit=0, credit=0;
+  c.transactions.forEach(t=> t.type==='debit' ? debit+=Number(t.amount) : credit+=Number(t.amount));
+  return {debit, credit, balance: debit-credit};
+}
+function lastTxDate(c){
+  if(!c.transactions.length) return '—';
+  const sorted = [...c.transactions].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  return sorted[0].date;
+}
+function showToast(msg, type='success'){
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icon = type==='success'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>';
+  t.innerHTML = icon + '<span>' + msg + '</span>';
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .3s ease'; t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3200);
+}
+
+/* =========================================================
+   LIST RENDER
+========================================================== */
+function renderList(){
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const typeF = document.getElementById('typeFilter').value;
+  const balF = document.getElementById('balanceFilter').value;
+
+  let rows = companies.filter(c=>{
+    const t = totals(c);
+    if(search && !(c.name.toLowerCase().includes(search) || c.phone.includes(search))) return false;
+    if(typeF && c.type !== typeF) return false;
+    if(balF === 'owed' && t.balance <= 0) return false;
+    if(balF === 'settled' && t.balance > 0) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('companiesTbody');
+  const emptyState = document.getElementById('emptyState');
+
+  if(rows.length === 0){
+    tbody.innerHTML = '';
+    emptyState.style.display = 'block';
+  } else {
+    emptyState.style.display = 'none';
+    tbody.innerHTML = rows.map(c=>{
+      const t = totals(c);
+      const balBadge = t.balance > 0
+        ? `<span class="badge owed">${fmt(t.balance)} ج.م</span>`
+        : t.balance < 0
+          ? `<span class="badge credit">رصيد دائن ${fmt(Math.abs(t.balance))}</span>`
+          : `<span class="badge settled">مسدد</span>`;
+      return `
+        <tr onclick="openDetail(${c.id})">
+          <td>
+            <div class="cell-entity">
+              <div class="row-avatar">${initials(c.name)}</div>
+              <div>
+                <div class="entity-name">${c.name}</div>
+                <div class="type-tag">${c.type}</div>
+              </div>
+            </div>
+          </td>
+          <td>${c.phone || '—'}</td>
+          <td class="num">${fmt(t.debit)}</td>
+          <td class="num">${fmt(t.credit)}</td>
+          <td class="num">${balBadge}</td>
+          <td>${lastTxDate(c)}</td>
+          <td class="row-actions" onclick="event.stopPropagation()">
+            <button class="icon-btn" onclick="toggleMenu(event, ${c.id})">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+            </button>
+            <div class="menu" id="menu-${c.id}">
+              <button onclick="openDetail(${c.id})">عرض التفاصيل</button>
+              <button onclick="openEditCompany(${c.id})">تعديل</button>
+              <button onclick="openAddTx(${c.id})">إضافة معاملة</button>
+              <button class="danger" onclick="askDelete(${c.id})">حذف</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // summary strip
+  document.getElementById('statTotalCompanies').textContent = companies.length;
+  const totalOwed = companies.reduce((s,c)=> s + Math.max(totals(c).balance,0), 0);
+  document.getElementById('statTotalOwed').innerHTML = fmt(totalOwed) + '<span class="ccy">ج.م</span>';
+  const totalPaidThisMonth = companies.reduce((s,c)=> s + c.transactions.filter(t=>t.type==='credit' && t.date.startsWith('2026-07')).reduce((a,t)=>a+Number(t.amount),0), 0);
+  document.getElementById('statTotalPaid').innerHTML = fmt(totalPaidThisMonth) + '<span class="ccy">ج.م</span>';
+}
+
+function toggleMenu(e, id){
+  e.stopPropagation();
+  document.querySelectorAll('.menu.open').forEach(m=>{ if(m.id !== 'menu-'+id) m.classList.remove('open'); });
+  document.getElementById('menu-'+id).classList.toggle('open');
+}
+document.addEventListener('click', ()=> document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open')));
+
+['searchInput','typeFilter','balanceFilter'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', renderList);
+  document.getElementById(id).addEventListener('change', renderList);
+});
+
+/* =========================================================
+   DETAIL VIEW
+========================================================== */
+function openDetail(id){
+  activeCompanyId = id;
+  const c = companies.find(x=>x.id===id);
+  if(!c) return;
+
+  document.getElementById('listView').classList.remove('active');
+  document.getElementById('detailView').classList.add('active');
+  document.getElementById('crumb').innerHTML = `Voyage ERP / <a onclick="backToList()" style="cursor:pointer;">الشركات</a> / <b>${c.name}</b>`;
+
+  document.getElementById('detailAvatar').textContent = initials(c.name);
+  document.getElementById('detailName').textContent = c.name;
+  document.getElementById('detailType').textContent = c.type;
+  document.getElementById('detailPhone').textContent = '☎ ' + (c.phone || '—');
+  document.getElementById('detailEmail').textContent = c.email ? '✉ ' + c.email : '';
+  document.getElementById('detailAddress').textContent = c.address ? '📍 ' + c.address : '';
+
+  renderDetailTables(c);
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function backToList(){
+  document.getElementById('detailView').classList.remove('active');
+  document.getElementById('listView').classList.add('active');
+  document.getElementById('crumb').innerHTML = 'Voyage ERP / <b>الشركات</b>';
+  activeCompanyId = null;
+  renderList();
+}
+document.getElementById('backBtn').addEventListener('click', backToList);
+
+function renderDetailTables(c){
+  const t = totals(c);
+  document.getElementById('cardTotalDebit').innerHTML = fmt(t.debit) + '<span class="ccy">ج.م</span>';
+  document.getElementById('cardTotalCredit').innerHTML = fmt(t.credit) + '<span class="ccy">ج.م</span>';
+  const balEl = document.getElementById('cardBalance');
+  const wrap = document.getElementById('cardBalanceWrap');
+  if(t.balance > 0){
+    balEl.className = 'kpi-value red';
+    balEl.innerHTML = fmt(t.balance) + '<span class="ccy">ج.م مستحق</span>';
+    wrap.classList.remove('settled'); wrap.classList.add('highlight');
+  } else if(t.balance < 0) {
+    balEl.className = 'kpi-value green';
+    balEl.innerHTML = fmt(Math.abs(t.balance)) + '<span class="ccy">ج.م رصيد دائن</span>';
+    wrap.classList.add('highlight','settled');
+  } else {
+    balEl.className = 'kpi-value';
+    balEl.innerHTML = '0<span class="ccy">مسدد بالكامل</span>';
+    wrap.classList.remove('highlight'); wrap.classList.remove('settled');
+  }
+
+  const sorted = [...c.transactions].sort((a,b)=> new Date(a.date)-new Date(b.date));
+
+  // transactions tab (most recent first)
+  const txSorted = [...sorted].reverse();
+  document.getElementById('txTbody').innerHTML = txSorted.map(tx=>`
+    <tr>
+      <td>${tx.date}</td>
+      <td>${tx.desc}</td>
+      <td><span class="badge ${tx.type==='debit'?'owed':'credit'}">${tx.type==='debit'?'مدين':'دائن'}</span></td>
+      <td class="num ${tx.type==='debit'?'neg':''}">${tx.type==='debit'?'-':'+'}${fmt(tx.amount)}</td>
+    </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--ink-faint);padding:24px;">لا توجد معاملات بعد</td></tr>';
+
+  // ledger tab (running balance, chronological)
+  let running = 0;
+  const ledgerRows = sorted.map(tx=>{
+    running += tx.type==='debit' ? Number(tx.amount) : -Number(tx.amount);
+    return `
+      <tr>
+        <td>${tx.date}</td>
+        <td class="desc">${tx.desc}</td>
+        <td class="num debit">${tx.type==='debit' ? fmt(tx.amount) : ''}</td>
+        <td class="num credit">${tx.type==='credit' ? fmt(tx.amount) : ''}</td>
+        <td class="num balance">${fmt(running)}</td>
+      </tr>`;
+  }).join('');
+  document.getElementById('ledgerTbody').innerHTML = ledgerRows || '<tr><td colspan="5" style="text-align:center;color:var(--ink-faint);padding:24px;">لا توجد معاملات بعد</td></tr>';
+}
+
+/* tabs */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`).classList.add('active');
+  });
+});
+document.getElementById('exportStatementBtn').addEventListener('click', ()=> showToast('جاري تجهيز كشف الحساب — سيبدأ التنزيل تلقائيًا…'));
+
+/* =========================================================
+   NEW / EDIT COMPANY DRAWER
+========================================================== */
+const companyOverlay = document.getElementById('companyOverlay');
+const companyDrawer = document.getElementById('companyDrawer');
+
+function openNewCompany(){
+  editingCompanyId = null;
+  document.getElementById('companyDrawerTitle').textContent = 'شركة جديدة';
+  document.getElementById('fCompanyName').value = '';
+  document.getElementById('fCompanyType').value = 'خطوط جوية';
+  document.getElementById('fCompanyPhone').value = '';
+  document.getElementById('fCompanyEmail').value = '';
+  document.getElementById('fCompanyAddress').value = '';
+  document.getElementById('fCompanyOpening').value = '';
+  document.getElementById('fCompanyNotes').value = '';
+  validateCompanyForm();
+  companyOverlay.classList.add('open');
+  companyDrawer.classList.add('open');
+}
+function openEditCompany(id){
+  const c = companies.find(x=>x.id===id);
+  if(!c) return;
+  editingCompanyId = id;
+  document.getElementById('companyDrawerTitle').textContent = 'تعديل بيانات الشركة';
+  document.getElementById('fCompanyName').value = c.name;
+  document.getElementById('fCompanyType').value = c.type;
+  document.getElementById('fCompanyPhone').value = c.phone;
+  document.getElementById('fCompanyEmail').value = c.email;
+  document.getElementById('fCompanyAddress').value = c.address;
+  document.getElementById('fCompanyOpening').value = '';
+  document.getElementById('fCompanyNotes').value = c.notes;
+  validateCompanyForm();
+  companyOverlay.classList.add('open');
+  companyDrawer.classList.add('open');
+}
+function closeCompanyDrawer(){
+  companyOverlay.classList.remove('open');
+  companyDrawer.classList.remove('open');
+}
+document.getElementById('newCompanyBtn').addEventListener('click', openNewCompany);
+document.getElementById('editCompanyBtn').addEventListener('click', ()=> openEditCompany(activeCompanyId));
+document.getElementById('closeCompanyDrawer').addEventListener('click', closeCompanyDrawer);
+document.getElementById('cancelCompanyBtn').addEventListener('click', closeCompanyDrawer);
+companyOverlay.addEventListener('click', closeCompanyDrawer);
+
+function validateCompanyForm(){
+  const valid = document.getElementById('fCompanyName').value.trim().length > 0;
+  document.getElementById('saveCompanyBtn').disabled = !valid;
+}
+document.getElementById('fCompanyName').addEventListener('input', validateCompanyForm);
+
+document.getElementById('saveCompanyBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('fCompanyName').value.trim();
+  if(!name) return;
+  const type = document.getElementById('fCompanyType').value;
+  const phone = document.getElementById('fCompanyPhone').value.trim();
+  const email = document.getElementById('fCompanyEmail').value.trim();
+  const address = document.getElementById('fCompanyAddress').value.trim();
+  const opening = parseFloat(document.getElementById('fCompanyOpening').value) || 0;
+  const notes = document.getElementById('fCompanyNotes').value.trim();
+
+  if(editingCompanyId){
+    const c = companies.find(x=>x.id===editingCompanyId);
+    Object.assign(c, {name, type, phone, email, address, notes});
+    if(opening > 0){
+      c.transactions.push({date: new Date().toISOString().slice(0,10), desc:'تسوية رصيد إضافية', type:'debit', amount:opening, method:'غير محدد'});
+    }
+    showToast('تم تحديث بيانات الشركة بنجاح');
+    if(activeCompanyId === editingCompanyId) renderDetailTables(c);
+  } else {
+    const newCompany = {
+      id: nextId++, name, type, phone, email, address, notes,
+      transactions: opening > 0 ? [{date: new Date().toISOString().slice(0,10), desc:'رصيد افتتاحي', type:'debit', amount:opening, method:'غير محدد'}] : []
+    };
+    companies.push(newCompany);
+    showToast('تمت إضافة الشركة بنجاح');
+  }
+  closeCompanyDrawer();
+  renderList();
+});
+
+/* =========================================================
+   ADD TRANSACTION DRAWER
+========================================================== */
+const txOverlay = document.getElementById('txOverlay');
+const txDrawer = document.getElementById('txDrawer');
+let txTargetId = null;
+
+function openAddTx(id){
+  txTargetId = id;
+  activeTxTypeSel = 'debit';
+  document.querySelectorAll('#txTypeToggle button').forEach(b=>b.classList.toggle('active', b.dataset.type==='debit'));
+  document.getElementById('fTxAmount').value = '';
+  document.getElementById('fTxDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('fTxMethod').value = 'نقدًا';
+  document.getElementById('fTxDesc').value = '';
+  document.getElementById('fTxNotes').value = '';
+  validateTxForm();
+  txOverlay.classList.add('open');
+  txDrawer.classList.add('open');
+}
+function closeTxDrawer(){
+  txOverlay.classList.remove('open');
+  txDrawer.classList.remove('open');
+}
+document.getElementById('addTxBtn').addEventListener('click', ()=> openAddTx(activeCompanyId));
+document.getElementById('closeTxDrawer').addEventListener('click', closeTxDrawer);
+document.getElementById('cancelTxBtn').addEventListener('click', closeTxDrawer);
+txOverlay.addEventListener('click', closeTxDrawer);
+
+document.querySelectorAll('#txTypeToggle button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#txTypeToggle button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTxTypeSel = btn.dataset.type;
+  });
+});
+
+function validateTxForm(){
+  const amt = parseFloat(document.getElementById('fTxAmount').value);
+  document.getElementById('saveTxBtn').disabled = !(amt > 0);
+}
+document.getElementById('fTxAmount').addEventListener('input', validateTxForm);
+
+document.getElementById('saveTxBtn').addEventListener('click', ()=>{
+  const amount = parseFloat(document.getElementById('fTxAmount').value);
+  if(!(amount > 0)) return;
+  const date = document.getElementById('fTxDate').value || new Date().toISOString().slice(0,10);
+  const method = document.getElementById('fTxMethod').value;
+  const desc = document.getElementById('fTxDesc').value.trim() || (activeTxTypeSel==='debit' ? 'معاملة مدينة' : 'دفعة');
+  const notes = document.getElementById('fTxNotes').value.trim();
+
+  const c = companies.find(x=>x.id===txTargetId);
+  if(!c) return;
+  c.transactions.push({date, desc, type:activeTxTypeSel, amount, method, notes});
+  showToast('تم تسجيل المعاملة بنجاح');
+  closeTxDrawer();
+  if(activeCompanyId === txTargetId) renderDetailTables(c);
+  renderList();
+});
+
+/* =========================================================
+   DELETE COMPANY
+========================================================== */
+const deleteModal = document.getElementById('deleteModal');
+let deleteTargetId = null;
+function askDelete(id){
+  deleteTargetId = id;
+  const c = companies.find(x=>x.id===id);
+  document.getElementById('deleteModalBody').textContent =
+    `سيتم حذف "${c.name}" وجميع معاملاتها (${c.transactions.length}) نهائيًا. لا يمكن التراجع عن هذا الإجراء.`;
+  deleteModal.classList.add('open');
+}
+document.getElementById('deleteCompanyBtn').addEventListener('click', ()=> askDelete(activeCompanyId));
+document.getElementById('cancelDeleteBtn').addEventListener('click', ()=> deleteModal.classList.remove('open'));
+document.getElementById('confirmDeleteBtn').addEventListener('click', ()=>{
+  companies = companies.filter(c=>c.id !== deleteTargetId);
+  deleteModal.classList.remove('open');
+  showToast('تم حذف الشركة');
+  if(activeCompanyId === deleteTargetId){ backToList(); }
+  else renderList();
+});
+
+/* =========================================================
+   SIDEBAR / THEME (shared shell behavior)
+========================================================== */
+const sidebar = document.getElementById('sidebar');
+document.getElementById('collapseBtn').addEventListener('click', ()=> sidebar.classList.toggle('collapsed'));
+
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', ()=>{
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+});
+
+/* init */
+renderList();
+</script>
+</body>
+</html>
